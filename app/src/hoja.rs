@@ -74,6 +74,7 @@ pub fn css(t: &Tema) -> String {
         }
     }
 
+    // `overrride` va con tres erres: así lo escribe Apple.
     // Con `*` y no solo `:root`: la web vuelve a declarar algunos colores más adentro.
     format!(
         r#"*,*::before,*::after{{{general}}}
@@ -83,6 +84,10 @@ pub fn css(t: &Tema) -> String {
 [class*="container-detail-header--"] :not([class*="artwork"]),[class*="artist-featured"],[class*="artist-upcoming"]{{mix-blend-mode:normal !important}}
 [class*="artist-expression-header__name"]{{color:{texto} !important}}
 [class*="songs-list-row--selected"],[class*="songs-list-row--selected"] *{{color:{texto} !important;{fila}}}
+[class*="primary-actions__button--shuffle"],[class*="primary-actions__button--shuffle"] *{{--button-action-fill-overrride:{texto} !important}}
+.banner-container{{background-color:{elevado} !important;color:{texto} !important}}
+.banner-container .select-button{{color:{texto} !important}}
+[class*="side-panel-controls__clear"]{{color:{texto} !important}}
 [class*="skip__button"] svg{{fill:currentColor !important}}
 [class*="skip__button"]:disabled svg{{fill:{tenue} !important}}
 "#,
