@@ -47,6 +47,7 @@ fn abrir_ventana(app: &App) -> tauri::Result<()> {
         .inner_size(1200.0, 800.0)
         .data_directory(carpeta_de_sesion(app)?)
         .initialization_script(include_str!("puente.js"))
+        .initialization_script(include_str!("precarga.js"))
         .on_navigation(|url| {
             let dentro = navegacion::es_de_apple(url);
             if !dentro {
