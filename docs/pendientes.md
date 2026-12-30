@@ -1,15 +1,8 @@
 # Pendientes
 
-## Carga rápida y fluida de canciones
+## Carga de canciones: lo que queda
 
-Patrick lo pidió el 2026-12-29: en el prototipo, una canción tarda unos segundos en empezar a sonar, con una conexión de 150 Mb y poca latencia.
+Patrick pidió el 2026-12-29 que las canciones carguen rápido. Se midió y se redujo el 2026-12-30: los datos están en [rapidez.md](rapidez.md). Quedan dos esperas que Anya no puede quitar sin hacer peticiones propias con la sesión del usuario, algo que [el diseño](adr/0002-arquitectura.md) descarta:
 
-Todavía no se sabe en qué se va ese tiempo. Es la etapa 2 del [diseño](adr/0002-arquitectura.md). Primero hay que medir, desde la pulsación hasta el sonido:
-
-- la petición de la canción a Apple,
-- la licencia DRM,
-- la descarga del primer trozo de audio,
-- la diferencia entre la primera canción y las siguientes,
-- la misma canción en Edge, para separar lo que tarda la web de Apple de lo que añade Anya.
-
-Después se decide qué optimizar.
+- **Listas de la biblioteca.** La web pide las canciones de 100 en 100, una página tras otra, antes de sonar. Con una lista de 202 canciones son unos 1,3 s.
+- **Permiso de la primera canción.** Se podría pedir al pasar el ratón por encima en lugar de al pulsar: unos 0,3 s menos, a cambio de pedir a Apple canciones que quizá nadie ponga.

@@ -74,6 +74,7 @@ Lo que se pierde es importante: con A, buscar y navegar por la biblioteca sigue 
 | `nucleo` (biblioteca Rust) | Guarda el estado del reproductor, valida órdenes y reparte cambios | No conoce Tauri, WebView2 ni la web de Apple |
 | `app` (binario Tauri) | Crea ventanas, contiene el motor web y conecta las integraciones | No decide reglas de reproducción |
 | `puente.js` | Traduce entre el reproductor de Apple y los mensajes de Anya | No toca el token ni hace peticiones propias |
+| `precarga.js` | Quita esperas al poner canciones ([rapidez.md](../rapidez.md)) | No lee el token ni pide canciones o licencias por su cuenta |
 | Interfaz propia | Dibuja el estado que recibe y envía órdenes | No habla con la web de Apple |
 
 Solo hay dos paquetes de Rust. Las integraciones empiezan como módulos de `app` y se separan solo si hace falta.
@@ -114,7 +115,7 @@ El núcleo recibe `Evento` y emite `Orden`. En C se añadiría otro contrato par
 
 ### Rapidez
 
-Primero se mide, porque no sabemos la causa. `puente.js` anotará el tiempo entre la pulsación, la orden, el estado "cargando" y el primer avance de la canción, y se comparará con Edge. Si Edge tarda lo mismo, el margen de mejora en A será pequeño.
+*Medido el 2026-12-30; ver [rapidez.md](../rapidez.md). Esto era el plan.* Primero se mide, porque no sabemos la causa. `puente.js` anotará el tiempo entre la pulsación, la orden, el estado "cargando" y el primer avance de la canción, y se comparará con Edge. Si Edge tarda lo mismo, el margen de mejora en A será pequeño.
 
 Hay una pista, aún sin comprobar aquí: [Sidra midió](https://github.com/wimpysworld/sidra/blob/main/docs/SPECIFICATION.md#fast-playlist-start) de 17 a 22 segundos al iniciar una lista de 1.787 canciones, porque la web pide las canciones página a página. Solo explicaría la demora en listas grandes.
 
@@ -140,7 +141,7 @@ WebKitGTK, el motor de Tauri en Linux, no trae Widevine. `nucleo` se reutiliza y
 ## Etapas
 
 1. **Base:** pasar el prototipo a Tauri con `nucleo`, `app` y `puente.js`. Tauri pide las herramientas de C++ de Microsoft y el PC de Patrick no las tiene, así que lo primero era comprobar si compila con el compilador alternativo del prototipo. **Sí compila** (2026-12-29), con dos ajustes: enlazar con las DLL de Windows (`.cargo/config.toml`) e incrustar el icono y el manifiesto sin `windres` (`app/recursos.rs`). `Orden` se añade en la etapa 3, cuando haya teclas o minirreproductor que la usen.
-2. **Medir la carga** y decidir qué se puede acelerar.
+2. **Medir la carga** y decidir qué se puede acelerar. **Hecho** (2026-12-30): resultados en [rapidez.md](../rapidez.md).
 3. **Uso diario:** teclas multimedia, bandeja, minirreproductor y notificaciones.
 4. **Extras:** Discord, Last.fm, instalador y actualizaciones.
 5. **Después:** Linux, y la vía C si hay cuenta de desarrollador.
