@@ -1,21 +1,32 @@
 # Anya
 Apple Music for Windows and Linux
 
-## Prototipo de reproducción
-
-Abre la web de Apple Music en una ventana propia (Rust + WebView2) y comprueba si suena la canción completa o solo un fragmento.
+Abre la web de Apple Music en una ventana propia (Tauri + WebView2). Hace falta una suscripción activa.
 
 ```powershell
 cargo +stable-x86_64-pc-windows-gnullvm run
 ```
 
-1. Inicia sesión con tu cuenta de Apple en la ventana. Hace falta una suscripción activa.
-2. Reproduce una canción de más de 95 segundos y déjala sonar.
-3. El título de la ventana da el resultado: "¡canción completa! Funciona" o "solo suena un fragmento".
-
-El resultado también queda en `prueba.log`. La sesión se guarda en `.perfil`; borra esa carpeta para cerrarla. Ninguno de los dos se sube a Git.
+El título de la ventana muestra la canción que suena.
 
 No hace falta Visual Studio. Si falta el compilador: `rustup toolchain install stable-x86_64-pc-windows-gnullvm --profile minimal`.
+
+## Código
+
+- `nucleo`: el estado del reproductor y sus reglas. No sabe nada de Tauri ni de Apple.
+- `app`: la ventana, los permisos y `puente.js`, que traduce los eventos del reproductor de Apple.
+
+Al desarrollar, la sesión de Apple se guarda en `.perfil`, que no se sube a Git. Borra esa carpeta para cerrarla.
+
+## Pruebas
+
+```powershell
+cargo +stable-x86_64-pc-windows-gnullvm test --workspace
+```
+
+```powershell
+node --test app/src/puente.test.js
+```
 
 La elección técnica está en [docs/adr/0001-reproduccion.md](docs/adr/0001-reproduccion.md) y la arquitectura en [docs/adr/0002-arquitectura.md](docs/adr/0002-arquitectura.md).
 

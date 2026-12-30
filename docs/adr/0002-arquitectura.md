@@ -139,7 +139,7 @@ WebKitGTK, el motor de Tauri en Linux, no trae Widevine. `nucleo` se reutiliza y
 
 ## Etapas
 
-1. **Base:** pasar el prototipo a Tauri con `nucleo`, `app` y `puente.js`. Tauri pide las herramientas de C++ de Microsoft y el PC de Patrick no las tiene, así que lo primero es comprobar si compila con el compilador alternativo del prototipo.
+1. **Base:** pasar el prototipo a Tauri con `nucleo`, `app` y `puente.js`. Tauri pide las herramientas de C++ de Microsoft y el PC de Patrick no las tiene, así que lo primero era comprobar si compila con el compilador alternativo del prototipo. **Sí compila** (2026-12-29), con dos ajustes: enlazar con las DLL de Windows (`.cargo/config.toml`) e incrustar el icono y el manifiesto sin `windres` (`app/recursos.rs`). `Orden` se añade en la etapa 3, cuando haya teclas o minirreproductor que la usen.
 2. **Medir la carga** y decidir qué se puede acelerar.
 3. **Uso diario:** teclas multimedia, bandeja, minirreproductor y notificaciones.
 4. **Extras:** Discord, Last.fm, instalador y actualizaciones.

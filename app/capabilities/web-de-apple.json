@@ -1,0 +1,9 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "web-de-apple",
+  "description": "La web de Apple Music solo puede enviar eventos del reproductor.",
+  "windows": ["principal"],
+  "local": false,
+  "remote": { "urls": ["https://music.apple.com"] },
+  "permissions": ["allow-evento"]
+}

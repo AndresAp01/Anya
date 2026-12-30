@@ -4,7 +4,7 @@
 
 Patrick lo pidió el 2026-12-29: en el prototipo, una canción tarda unos segundos en empezar a sonar, con una conexión de 150 Mb y poca latencia.
 
-Todavía no se sabe en qué se va ese tiempo: `prueba.log` no guarda horas. Primero hay que medir, desde la pulsación hasta el sonido:
+Todavía no se sabe en qué se va ese tiempo. Es la etapa 2 del [diseño](adr/0002-arquitectura.md). Primero hay que medir, desde la pulsación hasta el sonido:
 
 - la petición de la canción a Apple,
 - la licencia DRM,
