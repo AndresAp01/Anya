@@ -15,7 +15,18 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
     recursos::preparar()?;
     // Declarar las órdenes hace que Tauri las rechace si ningún permiso las autoriza.
-    let ordenes = AppManifest::new().commands(&["evento"]);
+    let ordenes = AppManifest::new().commands(&[
+        "evento",
+        "abrir_temas",
+        "tema_incompatible",
+        "ver_temas",
+        "elegir_tema",
+        "previsualizar_tema",
+        "guardar_tema",
+        "importar_tema",
+        "instrucciones_ia",
+        "abrir_carpeta",
+    ]);
     tauri_build::try_build(Attributes::new().app_manifest(ordenes))?;
     Ok(())
 }

@@ -1,9 +1,9 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "web-de-apple",
-  "description": "La web de Apple Music solo puede enviar eventos del reproductor.",
+  "description": "La web de Apple Music solo puede enviar eventos del reproductor, abrir la ventana de temas y avisar de que el tema no encaja.",
   "windows": ["principal"],
   "local": false,
   "remote": { "urls": ["https://music.apple.com"] },
-  "permissions": ["allow-evento"]
+  "permissions": ["allow-evento", "allow-abrir-temas", "allow-tema-incompatible"]
 }

@@ -1,0 +1,17 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "temas",
+  "description": "La ventana de temas, que es de Anya, puede ver, elegir y guardar temas.",
+  "windows": ["temas"],
+  "local": true,
+  "permissions": [
+    "allow-ver-temas",
+    "allow-elegir-tema",
+    "allow-previsualizar-tema",
+    "allow-guardar-tema",
+    "allow-importar-tema",
+    "allow-instrucciones-ia",
+    "allow-abrir-carpeta",
+    "core:window:allow-close"
+  ]
+}
