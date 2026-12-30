@@ -1,6 +1,6 @@
 # ADR-0001: Cómo reproducir Apple Music
 
-**Estado:** Propuesto, pendiente de probar una canción completa con una cuenta suscrita
+**Estado:** Aceptado para Windows (reproducción confirmada el 2026-12-29)
 **Fecha:** 2026-12-29
 **Decide:** Patrick
 
@@ -34,7 +34,7 @@ Para acceder al servicio, la web de Apple no exige nada más que la cuenta del u
 - WebView2 crea los módulos Widevine y PlayReady dentro de `music.apple.com`.
 - La sonda lee el estado del reproductor de Apple.
 - El inicio de sesión con una cuenta de Apple funciona.
-- Falta: que el servidor de licencias de Apple entregue canciones completas.
+- Con una cuenta suscrita, una canción de 230 s cargó con su duración completa y pasó de los 95 s, más allá de cualquier fragmento. No se midió hasta el final.
 
 ## Referencias (según sus propios README, no verificado aquí)
 
