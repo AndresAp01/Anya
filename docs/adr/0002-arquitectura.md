@@ -1,6 +1,6 @@
 # ADR-0002: Arquitectura de la aplicación
 
-**Estado:** Aceptada la vía A (Patrick, 2026-12-29). El resto del diseño está en revisión.
+**Estado:** Aceptado (Patrick, 2026-12-29), con la vía A.
 **Fecha:** 2026-12-29
 **Decide:** Patrick
 **Parte de:** [ADR-0001](0001-reproduccion.md), que confirma la reproducción en Windows con WebView2.
