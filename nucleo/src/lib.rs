@@ -1,0 +1,161 @@
+//! Estado y reglas del reproductor. No conoce Tauri, WebView2 ni la web de Apple.
+
+use serde::Deserialize;
+
+/// Lo que el motor web cuenta al núcleo.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(tag = "tipo", content = "datos", rename_all = "lowercase")]
+pub enum Evento {
+    Sesion { iniciada: bool },
+    Pista(Option<Pista>),
+    Estado(EstadoReproduccion),
+    Posicion { segundos: f64 },
+    Volumen(f32),
+    Error { codigo: String },
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct Pista {
+    pub titulo: String,
+    pub artista: String,
+    pub album: String,
+    /// Dirección de la imagen, con `{w}` y `{h}` donde va el tamaño.
+    pub portada: Option<String>,
+    /// En segundos.
+    pub duracion: f64,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum EstadoReproduccion {
+    #[default]
+    Detenido,
+    Cargando,
+    Sonando,
+    Pausado,
+}
+
+/// Lo último que se sabe del reproductor.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Reproductor {
+    /// `None` hasta que la web lo dice.
+    pub sesion_iniciada: Option<bool>,
+    pub pista: Option<Pista>,
+    pub estado: EstadoReproduccion,
+    pub posicion: f64,
+    pub volumen: Option<f32>,
+    pub error: Option<String>,
+}
+
+impl Reproductor {
+    /// Incorpora un evento e indica si algo cambió.
+    pub fn aplicar(&mut self, evento: Evento) -> bool {
+        let anterior = self.clone();
+        match evento {
+            Evento::Sesion { iniciada } => self.sesion_iniciada = Some(iniciada),
+            Evento::Pista(pista) if pista != self.pista => {
+                self.pista = pista;
+                self.posicion = 0.0;
+                self.error = None;
+            }
+            Evento::Estado(estado) => {
+                self.estado = estado;
+                if estado == EstadoReproduccion::Sonando {
+                    self.error = None;
+                }
+            }
+            Evento::Posicion { segundos } if segundos.is_finite() && segundos >= 0.0 => {
+                self.posicion = segundos;
+            }
+            Evento::Volumen(volumen) if (0.0..=1.0).contains(&volumen) => {
+                self.volumen = Some(volumen);
+            }
+            Evento::Error { codigo } => self.error = Some(codigo),
+            // La misma pista otra vez, o números que no pueden ser.
+            Evento::Pista(_) | Evento::Posicion { .. } | Evento::Volumen(_) => {}
+        }
+        *self != anterior
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn pista(titulo: &str) -> Pista {
+        Pista {
+            titulo: titulo.into(),
+            artista: "Artista".into(),
+            album: "Álbum".into(),
+            portada: None,
+            duracion: 200.0,
+        }
+    }
+
+    #[test]
+    fn avisa_solo_cuando_algo_cambia() {
+        let mut r = Reproductor::default();
+        assert!(r.aplicar(Evento::Estado(EstadoReproduccion::Sonando)));
+        assert!(!r.aplicar(Evento::Estado(EstadoReproduccion::Sonando)));
+        assert_eq!(r.estado, EstadoReproduccion::Sonando);
+    }
+
+    #[test]
+    fn otra_pista_empieza_desde_cero_y_borra_el_error() {
+        let mut r = Reproductor::default();
+        r.aplicar(Evento::Pista(Some(pista("Uno"))));
+        r.aplicar(Evento::Posicion { segundos: 50.0 });
+        r.aplicar(Evento::Error { codigo: "X".into() });
+        assert!(r.aplicar(Evento::Pista(Some(pista("Dos")))));
+        assert_eq!((r.posicion, r.error), (0.0, None));
+    }
+
+    #[test]
+    fn volver_a_sonar_borra_el_error() {
+        let mut r = Reproductor::default();
+        r.aplicar(Evento::Error { codigo: "X".into() });
+        r.aplicar(Evento::Estado(EstadoReproduccion::Sonando));
+        assert_eq!(r.error, None);
+    }
+
+    #[test]
+    fn repetir_la_misma_pista_conserva_la_posicion() {
+        let mut r = Reproductor::default();
+        r.aplicar(Evento::Pista(Some(pista("Uno"))));
+        r.aplicar(Evento::Posicion { segundos: 50.0 });
+        assert!(!r.aplicar(Evento::Pista(Some(pista("Uno")))));
+        assert_eq!(r.posicion, 50.0);
+    }
+
+    #[test]
+    fn descarta_numeros_imposibles() {
+        let mut r = Reproductor::default();
+        for segundos in [-1.0, f64::NAN, f64::INFINITY] {
+            assert!(!r.aplicar(Evento::Posicion { segundos }));
+        }
+        for volumen in [-0.1, 1.1, f32::NAN] {
+            assert!(!r.aplicar(Evento::Volumen(volumen)));
+        }
+        assert!(r.aplicar(Evento::Volumen(0.5)));
+        assert_eq!((r.posicion, r.volumen), (0.0, Some(0.5)));
+    }
+
+    #[test]
+    fn lee_los_mensajes_del_puente() {
+        let leer = |m: &str| serde_json::from_str::<Evento>(m);
+        assert_eq!(
+            leer(r#"{"tipo":"sesion","datos":{"iniciada":true}}"#).unwrap(),
+            Evento::Sesion { iniciada: true }
+        );
+        assert_eq!(leer(r#"{"tipo":"pista","datos":null}"#).unwrap(), Evento::Pista(None));
+        assert_eq!(
+            leer(r#"{"tipo":"pista","datos":{"titulo":"Uno","artista":"Artista","album":"Álbum","portada":null,"duracion":200}}"#).unwrap(),
+            Evento::Pista(Some(pista("Uno")))
+        );
+        assert_eq!(
+            leer(r#"{"tipo":"estado","datos":"pausado"}"#).unwrap(),
+            Evento::Estado(EstadoReproduccion::Pausado)
+        );
+        assert!(leer(r#"{"tipo":"abrir_archivo","datos":"C:/"}"#).is_err());
+    }
+}
