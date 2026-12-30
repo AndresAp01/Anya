@@ -20,7 +20,7 @@ En Windows, Rust con WebView2, cargando `music.apple.com`. El prototipo usa `wry
 | Electron de castLabs | Sí, con firma VMP de producción | Sí en x86_64, sin ARM64 | Más pesada; no es Rust |
 | CEF desde Rust | Requiere firma VMP | Sin comprobar | La más compleja |
 
-Para acceder al servicio, la web de Apple no exige nada más que la cuenta del usuario. MusicKit JS con interfaz propia requiere un token de desarrollador de Apple.
+Para acceder al servicio, la web de Apple no exige nada más que la cuenta del usuario. MusicKit JS con interfaz propia requiere un token de desarrollador de Apple. Patrick descartó por ahora pagar esa cuenta (2026-12-29), así que el enfoque debe funcionar solo con la web de Apple.
 
 ## Consecuencias
 
@@ -33,6 +33,7 @@ Para acceder al servicio, la web de Apple no exige nada más que la cuenta del u
 
 - WebView2 crea los módulos Widevine y PlayReady dentro de `music.apple.com`.
 - La sonda lee el estado del reproductor de Apple.
+- El inicio de sesión con una cuenta de Apple funciona.
 - Falta: que el servidor de licencias de Apple entregue canciones completas.
 
 ## Referencias (según sus propios README, no verificado aquí)
