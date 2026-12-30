@@ -17,6 +17,6 @@ El resultado también queda en `prueba.log`. La sesión se guarda en `.perfil`; 
 
 No hace falta Visual Studio. Si falta el compilador: `rustup toolchain install stable-x86_64-pc-windows-gnullvm --profile minimal`.
 
-La elección técnica está en [docs/adr/0001-reproduccion.md](docs/adr/0001-reproduccion.md) y la arquitectura propuesta en [docs/adr/0002-arquitectura.md](docs/adr/0002-arquitectura.md).
+La elección técnica está en [docs/adr/0001-reproduccion.md](docs/adr/0001-reproduccion.md) y la arquitectura en [docs/adr/0002-arquitectura.md](docs/adr/0002-arquitectura.md).
 
 Tareas abiertas: [docs/pendientes.md](docs/pendientes.md).

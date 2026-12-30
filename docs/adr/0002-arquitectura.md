@@ -1,7 +1,7 @@
 # ADR-0002: Arquitectura de la aplicación
 
-**Estado:** Propuesto. Falta que Patrick elija la vía de interfaz.
-**Fecha:** 2026-12-30
+**Estado:** Aceptada la vía A (Patrick, 2026-12-29). El resto del diseño está en revisión.
+**Fecha:** 2026-12-29
 **Decide:** Patrick
 **Parte de:** [ADR-0001](0001-reproduccion.md), que confirma la reproducción en Windows con WebView2.
 
@@ -13,7 +13,7 @@ Patrick quiere una aplicación al estilo de Cider para Windows 11 y, más adelan
 - **El audio necesita un motor web.** Las canciones completas llevan DRM y no encontramos un SDK de Apple para aplicaciones de Windows.
 - **La carga debe ser rápida.** Hoy una canción tarda unos segundos en empezar y no se ha medido por qué ([pendientes](../pendientes.md)).
 
-## Decisión propuesta
+## Decisión
 
 Empezar por la vía A (la web de Apple dentro de Anya, con funciones propias alrededor) y separar el código para poder pasar a la vía C (interfaz propia con la API oficial) si algún día hay cuenta de desarrollador.
 
