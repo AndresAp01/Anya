@@ -74,6 +74,14 @@ pub fn css(t: &Tema) -> String {
         }
     }
 
+    // La letra que no suena usa el color tenue y Apple además la difumina. En temas claros
+    // no se leería.
+    let letra = if t.oscuro {
+        String::new()
+    } else {
+        format!("*{{--lyrics-line-color:color-mix(in srgb,{texto} 70%,{panel}) !important}}\n")
+    };
+
     // `overrride` va con tres erres: así lo escribe Apple.
     // Con `*` y no solo `:root`: la web vuelve a declarar algunos colores más adentro.
     format!(
@@ -86,11 +94,14 @@ pub fn css(t: &Tema) -> String {
 [class*="songs-list-row--selected"],[class*="songs-list-row--selected"] *{{color:{texto} !important;{fila}}}
 [class*="primary-actions__button--shuffle"],[class*="primary-actions__button--shuffle"] *{{--button-action-fill-overrride:{texto} !important}}
 .banner-container{{background-color:{elevado} !important;color:{texto} !important}}
-.banner-container .select-button{{color:{texto} !important}}
+.banner-container .select-button{{background-color:{acento} !important;color:{sobre_acento} !important}}
+.banner-container .dropdown-button{{background-color:{panel} !important;color:{texto} !important}}
+.banner-container .dropdown-button svg,.banner-container .close-button svg{{fill:currentColor !important}}
+[class*="artist-detail-header__buttons"] button{{--button-action-color:{texto} !important}}
 [class*="side-panel-controls__clear"]{{color:{texto} !important}}
 [class*="skip__button"] svg{{fill:currentColor !important}}
 [class*="skip__button"]:disabled svg{{fill:{tenue} !important}}
-"#,
+{letra}"#,
         fila = variables(&[
             ("linkColor", &texto),
             ("explicitFillOverride", &texto),
@@ -128,6 +139,7 @@ mod tests {
         assert!(css.contains("--pageBG:#1a1b26 !important;"));
         assert!(css.contains("--pageBG-rgb:26, 27, 38 !important;"));
         assert!(css.contains("--keyAccentColor:#7aa2f7 !important;"));
+        assert!(!css.contains("--lyrics-line-color"));
         assert!(!css.contains("script") && !css.contains("url("));
         assert_eq!(css.matches('{').count(), css.matches('}').count());
     }
