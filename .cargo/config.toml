@@ -1,0 +1,4 @@
+# Permite compilar en Windows sin Visual Studio, con las herramientas que trae Rust:
+#   cargo +stable-x86_64-pc-windows-gnullvm run
+[target.x86_64-pc-windows-gnullvm]
+linker = "rust-lld"
