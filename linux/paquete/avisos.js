@@ -10,7 +10,10 @@ const datos = JSON.parse(execFileSync("cargo", ["metadata", "--format-version", 
 for (const p of datos.packages.filter((q) => q.source).sort((a, b) => a.name.localeCompare(b.name))) {
   const carpeta = path.dirname(p.manifest_path);
   console.log(`\n=== ${p.name} ${p.version} (${p.license}) ${p.repository ?? ""}`);
-  for (const f of fs.readdirSync(carpeta).filter((n) => /^(LICEN[CS]E|COPYING|NOTICE)/i.test(n)).sort()) {
-    console.log(`\n--- ${f}\n${fs.readFileSync(path.join(carpeta, f), "utf8").trim()}`);
-  }
+  let textos = fs.readdirSync(carpeta).filter((n) => /^(LICEN[CS]E|COPYING|NOTICE)/i.test(n)).sort()
+    .map((f) => path.join(carpeta, f));
+  // Los paquetes de napi-rs no traen el texto; es el de su repositorio.
+  if (!textos.length && p.name.startsWith("napi")) textos = [path.join(__dirname, "licencia-napi-rs.txt")];
+  if (!textos.length) throw new Error(`Falta el texto de la licencia de ${p.name}`);
+  for (const f of textos) console.log(`\n--- ${path.basename(f)}\n${fs.readFileSync(f, "utf8").trim()}`);
 }
