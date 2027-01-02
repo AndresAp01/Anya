@@ -78,9 +78,84 @@ $("marco").onpointerleave = () => {
   for (const nombre of ["--giro-x", "--giro-y"]) $("marco").style.removeProperty(nombre);
 };
 
+// Letra. `desde` es cuándo llegó el último segundo, para contar el tiempo entre avisos.
+let sincronizada = null; // las líneas, si tienen segundo
+let desde = performance.now();
+let actual = -1;
+let reloj;
+let manoHasta = 0; // mientras se desplaza a mano, la letra no se mueve sola
+
+const AVISOS = {
+  cargando: "Buscando la letra…", "no-hay": "No hay letra para esta canción",
+  instrumental: "♪ Instrumental ♪", error: "No se pudo consultar la letra", nada: "Nada sonando",
+};
+
+const elemento = (tipo, texto, clase = "") => {
+  const e = document.createElement(tipo);
+  e.textContent = texto; // el texto viene de fuera: nunca como HTML
+  e.className = clase;
+  return e;
+};
+
+const centrar = (deGolpe) => {
+  const verso = $("versos").children[Math.max(0, actual)];
+  if (!verso || performance.now() < manoHasta) return;
+  const caja = $("letra");
+  caja.scrollTo({ top: verso.offsetTop - caja.clientHeight / 2 + verso.offsetHeight / 2, behavior: deGolpe ? "instant" : "smooth" });
+};
+
+const marcar = (deGolpe = false) => {
+  if (!sincronizada) return;
+  const segundos = window.tiempoEstimado(posicion, desde, performance.now(), sonando);
+  const linea = window.lineaActual(sincronizada, segundos + 0.15);
+  if (linea === actual && !deGolpe) return;
+  actual = linea;
+  [...$("versos").children].forEach((verso, i) => {
+    verso.classList.toggle("ahora", i === linea);
+    verso.classList.toggle("pasada", i < linea);
+  });
+  centrar(deGolpe);
+};
+
+const latir = () => {
+  clearInterval(reloj);
+  if (sincronizada && sonando && document.body.classList.contains("con-letra")) reloj = setInterval(marcar, 200);
+};
+
+window.anya.alLetra(({ tipo, lineas }) => {
+  sincronizada = tipo === "sincronizada" ? lineas : null;
+  actual = -1;
+  manoHasta = 0;
+  const versos = tipo === "sincronizada"
+    ? lineas.map(({ t, linea }) => {
+      const boton = elemento("button", linea || "♪");
+      boton.onclick = () => { manoHasta = 0; window.anya.ordenar("ir_a", { segundos: t }); };
+      return boton;
+    })
+    : tipo === "plana"
+      ? [elemento("p", "Sin sincronizar", "credito"), ...lineas.map(({ linea }) => elemento("p", linea || " "))]
+      : [elemento("p", AVISOS[tipo] ?? "", "aviso")];
+  if (lineas) versos.push(elemento("p", "Letra: LRCLIB", "credito"));
+  $("versos").classList.toggle("quieta", !sincronizada);
+  $("versos").replaceChildren(...versos);
+  $("letra").scrollTop = 0;
+  marcar(true);
+  latir();
+});
+
+const alternarLetra = () => {
+  const abierta = document.body.classList.toggle("con-letra");
+  $("ver-letra").setAttribute("aria-pressed", abierta);
+  window.anya.verLetra(abierta);
+  latir();
+};
+$("ver-letra").onclick = alternarLetra;
+$("letra").onwheel = () => { manoHasta = performance.now() + 4000; };
+
 window.anya.alEstado((estado) => {
   const v = window.vista(estado);
   document.body.classList.toggle("vacio", !v.activa);
+  if (v.sonando !== sonando) desde = performance.now();
   sonando = v.sonando;
   document.body.classList.toggle("sonando", v.sonando);
   document.body.classList.toggle("cargando", v.cargando);
@@ -108,8 +183,11 @@ window.anya.alEstado((estado) => {
   if (!arrastre.activo) {
     $("barra").value = v.posicion;
     $("posicion").textContent = window.reloj(v.posicion);
+    if (v.posicion !== posicion) desde = performance.now();
     avanzar(v.posicion, v.duracion, otra);
   }
+  marcar();
+  latir();
 });
 
 $("cerrar").onclick = () => window.close();
@@ -121,7 +199,8 @@ for (const id of ["anterior", "siguiente"]) {
   };
 }
 document.addEventListener("keydown", (e) => {
-  if (e.code === "Space" && !(e.target instanceof HTMLButtonElement)) {
+  if (e.code === "KeyL" && !e.ctrlKey) alternarLetra();
+  else if (e.code === "Space" && !(e.target instanceof HTMLButtonElement)) {
     e.preventDefault();
     $("alternar").click();
   } else if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && e.target !== $("barra") && !$("barra").disabled) {

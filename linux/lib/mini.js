@@ -6,6 +6,7 @@ const { execFile } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 
+const { crearBuscador, crearSeguidor } = require("./letra");
 const { leerColores } = require("./tema");
 
 const TITULO = "Anya mini";
@@ -46,9 +47,16 @@ const vigilarTema = (alCambiar) => {
 
 const crearMini = (reproductor, ordenar) => {
   let ventana;
+  const buscarLetra = crearBuscador();
+  let letra; // el seguidor de la ventana abierta
 
   const enviar = (canal, datos) => ventana?.webContents.send(canal, datos);
-  const actualizar = () => ventana && enviar("estado", JSON.parse(reproductor.estado()));
+  const actualizar = () => {
+    if (!ventana) return;
+    const estado = JSON.parse(reproductor.estado());
+    enviar("estado", estado);
+    letra.pista(estado.pista);
+  };
 
   const abrir = () => {
     ventana = new BrowserWindow({
@@ -68,12 +76,14 @@ const crearMini = (reproductor, ordenar) => {
     });
     const web = ventana.webContents;
     let pendienteDeFijar;
+    letra = crearSeguidor(buscarLetra, (datos) => enviar("letra", datos));
     ventana.on("page-title-updated", (e) => e.preventDefault());
 
     web.ipc.on("listo", () => {
       enviar("colores", colores());
       actualizar();
     });
+    web.ipc.on("ver-letra", (_, abierta) => letra.abrir(abierta === true));
     web.ipc.on("orden", (_, orden) => {
       const admitida = reproductor.orden(JSON.stringify(orden));
       if (admitida) ordenar(admitida);

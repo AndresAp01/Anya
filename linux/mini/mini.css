@@ -49,6 +49,16 @@ svg { display: block; fill: currentColor; }
 #cerrar svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
 #cerrar:hover, #cerrar:focus-visible { opacity: 1; transform: scale(1.1); }
 
+#ver-letra {
+  position: absolute; top: 10px; left: 10px; z-index: 2; width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-content: center; opacity: .6;
+  background: color-mix(in srgb, var(--fondo) 65%, transparent);
+  transition: opacity .2s, transform .25s var(--rebote), background-color .3s, color .3s;
+}
+#ver-letra svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+#ver-letra:hover, #ver-letra:focus-visible { opacity: 1; transform: scale(1.1); }
+.con-letra #ver-letra { opacity: 1; background: var(--acento); color: var(--sobre-acento); }
+
 main {
   position: relative; height: 100%; padding: 30px 28px 20px;
   display: flex; flex-direction: column; align-items: center; text-align: center;
@@ -161,6 +171,37 @@ button:disabled { opacity: .35; box-shadow: none !important; }
   border: 2px solid transparent; border-top-color: var(--acento); animation: girar .8s linear infinite;
 }
 @keyframes girar { to { transform: rotate(1turn); } }
+
+/* Vista de letra: la portada se recoge y los versos ocupan su sitio. */
+#marco { transition: transform .5s var(--rebote), box-shadow .7s var(--suave), height .5s var(--suave), opacity .3s; }
+#textos { transition: margin-top .5s var(--suave); }
+.con-letra #marco { height: 0; opacity: 0; pointer-events: none; animation: none; }
+.con-letra main { padding-top: 12px; }
+.con-letra #textos { margin-top: 0; padding: 0 30px; }
+.con-letra #titulo { font-size: 15px; line-height: 20px; }
+.con-letra #artista { font-size: 12px; line-height: 17px; }
+.con-letra #album { display: none; }
+
+#letra { display: none; }
+.con-letra #letra {
+  display: block; flex: 1; min-height: 0; width: 100%; margin: 8px 0; overflow-y: auto; scrollbar-width: none;
+  -webkit-app-region: no-drag; animation: entrar .5s var(--suave) both;
+  mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+}
+#versos { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 150px 0; }
+#versos > * {
+  display: block; width: 100%; padding: 2px 10px; font-size: 16px; font-weight: 600; line-height: 22px;
+  text-align: center; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+#versos button { opacity: .36; transform: scale(.92); transition: opacity .35s, transform .4s var(--rebote), color .35s; }
+#versos button:hover { opacity: .8; }
+#versos button.pasada { opacity: .24; }
+#versos button.ahora { opacity: 1; transform: scale(1.08); font-weight: 700; color: color-mix(in srgb, var(--acento) 35%, var(--texto)); }
+#versos p { font-size: 14px; font-weight: 500; opacity: .85; }
+#versos p.aviso { font-size: 14px; opacity: .6; }
+#versos p.credito { font-size: 11px; opacity: .4; margin-top: 10px; }
+/* Sin sincronizar o con un solo aviso no hace falta tanto margen para centrar. */
+#versos.quieta { padding: 40px 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
