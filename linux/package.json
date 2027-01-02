@@ -1,0 +1,8 @@
+{
+  "name": "anya",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "nativo": "cargo build --release --manifest-path nativo/Cargo.toml && cp nativo/target/release/libanya_nativo.so nucleo.node"
+  }
+}

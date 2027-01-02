@@ -1,14 +1,13 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod navegacion;
-mod titulo;
 
 use std::{
     path::{Path, PathBuf},
     sync::Mutex,
 };
 
-use nucleo::{Evento, Reproductor};
+use nucleo::{Evento, Reproductor, titulo};
 use tauri::{
     App, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
     webview::NewWindowResponse,

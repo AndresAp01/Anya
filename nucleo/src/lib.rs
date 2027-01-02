@@ -1,5 +1,7 @@
 //! Estado y reglas del reproductor. No conoce Tauri, WebView2 ni la web de Apple.
 
+pub mod titulo;
+
 use serde::Deserialize;
 
 /// Lo que el motor web cuenta al núcleo.
