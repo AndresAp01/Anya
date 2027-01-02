@@ -1,6 +1,6 @@
 // Anya para Linux: la web de Apple Music en una ventana propia, con Widevine (Electron de
 // castLabs). El equivalente en Windows es `app/src/main.rs`.
-const { app, BrowserWindow, Menu, Tray, components, ipcMain, session, shell } = require("electron");
+const { app, BrowserWindow, Menu, Tray, components, nativeImage, ipcMain, session, shell } = require("electron");
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -8,6 +8,7 @@ const { Reproductor } = require("./nucleo.node");
 const { estaActivo, activar, desactivar } = require("./lib/arranque");
 const { guion: guionDeCalentar } = require("./lib/calentar");
 const { crearCiclo } = require("./lib/ciclo");
+const { ICONOS, leerElegido, guardarElegido, rutas, ponerEnLanzador } = require("./lib/iconos");
 const { crearReceptor } = require("./lib/mensajes");
 const { crearMini } = require("./lib/mini");
 const { crearRecuperador } = require("./lib/recuperar");
@@ -25,6 +26,16 @@ let ciclo; // de la única ventana
 let bandeja; // sin una referencia, el icono desaparece
 let mini;
 const reproductor = new Reproductor();
+
+const iconoElegido = () => rutas(leerElegido(app.getPath("userData")));
+const ponerIcono = (ventana) => {
+  const { grande, bandeja: pequeno } = iconoElegido();
+  bandeja?.setImage(pequeno);
+  ventana?.setIcon(grande);
+  ponerEnLanzador(
+    path.join(process.env.XDG_DATA_HOME || path.join(app.getPath("home"), ".local", "share"), "applications", "anya.desktop"),
+    __dirname, grande);
+};
 
 const abrirFuera = (url) => {
   if (puedeAbrirFuera(url)) {
@@ -59,7 +70,7 @@ function crearVentana({ oculta = false } = {}) {
     show: !oculta,
     autoHideMenuBar: true,
     backgroundColor: "#1f1f23",
-    icon: path.join(__dirname, "icono.png"),
+    icon: iconoElegido().grande,
     webPreferences: { preload: path.join(__dirname, "preload.js"), sandbox: true, contextIsolation: true },
   });
   ventana.removeMenu();
@@ -106,8 +117,9 @@ function crearVentana({ oculta = false } = {}) {
 
 const CARPETA_DE_ARRANQUE = path.join(app.getPath("appData"), "autostart");
 
-function crearBandeja() {
-  bandeja = new Tray(path.join(__dirname, "icono.png"));
+function crearBandeja(ventana) {
+  bandeja = new Tray(iconoElegido().bandeja);
+  ponerIcono(ventana);
   bandeja.setToolTip("Anya");
   bandeja.setContextMenu(Menu.buildFromTemplate([
     { label: "Abrir Anya", click: () => ciclo.mostrar() },
@@ -119,6 +131,19 @@ function crearBandeja() {
       click: ({ checked }) => checked
         ? activar(CARPETA_DE_ARRANQUE, `"${process.execPath}" "${__dirname}"`)
         : desactivar(CARPETA_DE_ARRANQUE),
+    },
+    {
+      label: "Icono",
+      submenu: ICONOS.map(({ id, nombre }) => ({
+        label: nombre,
+        type: "radio",
+        checked: id === leerElegido(app.getPath("userData")),
+        icon: nativeImage.createFromPath(rutas(id).bandeja).resize({ width: 16, height: 16 }),
+        click: () => {
+          guardarElegido(app.getPath("userData"), id);
+          ponerIcono(ventana);
+        },
+      })),
     },
     { label: "Salir", click: () => ciclo.salir() },
   ]));
@@ -137,8 +162,7 @@ function iniciar() {
     } catch (e) {
       console.error("No se pudo preparar el DRM; no sonarán las canciones completas:", e);
     }
-    crearVentana({ oculta: process.argv.includes("--oculta") });
-    crearBandeja();
+    crearBandeja(crearVentana({ oculta: process.argv.includes("--oculta") }));
   });
   app.on("before-quit", () => ciclo?.prepararSalida());
 }

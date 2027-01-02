@@ -7,6 +7,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const { crearTemporizador } = require("./dormir");
+const { leerElegido, rutas } = require("./iconos");
 const { crearBuscador, crearSeguidor } = require("./letra");
 const { copiarEnlace } = require("./navegacion");
 const { leerColores } = require("./tema");
@@ -98,7 +99,7 @@ const crearMini = (reproductor, ordenar) => {
       show: false,
       title: TITULO,
       backgroundColor: colores().fondo,
-      icon: path.join(__dirname, "..", "icono.png"),
+      icon: rutas(leerElegido(app.getPath("userData"))).grande,
       webPreferences: { preload: path.join(CARPETA, "preload.js"), sandbox: true, contextIsolation: true },
     });
     const web = ventana.webContents;
