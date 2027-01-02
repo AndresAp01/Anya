@@ -29,6 +29,9 @@ pub struct Pista {
     pub portada: Option<String>,
     /// En segundos.
     pub duracion: f64,
+    /// Su página en Apple Music, si la tiene.
+    #[serde(default)]
+    pub url: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Deserialize, Serialize)]
@@ -146,6 +149,7 @@ mod tests {
             album: "Álbum".into(),
             portada: None,
             duracion: 200.0,
+            url: None,
         }
     }
 

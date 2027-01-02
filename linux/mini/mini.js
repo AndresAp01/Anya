@@ -202,6 +202,14 @@ $("aleatorio").onclick = () => window.anya.ordenar("aleatorio", { activo: $("ale
 
 $("repetir").onclick = () => window.anya.ordenar("repetir", { modo: window.siguienteRepeticion($("repetir").dataset.modo) });
 
+$("compartir").onclick = () => window.anya.compartir();
+let quitarNota;
+window.anya.alCopiar(() => {
+  $("nota").classList.add("visible");
+  clearTimeout(quitarNota);
+  quitarNota = setTimeout(() => $("nota").classList.remove("visible"), 1600);
+});
+
 window.anya.alEstado((estado) => {
   const v = window.vista(estado);
   document.body.classList.toggle("vacio", !v.activa);

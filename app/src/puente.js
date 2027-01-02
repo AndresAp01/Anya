@@ -28,6 +28,7 @@
     album: atributos.albumName ?? "",
     portada: atributos.artwork?.url ?? null,
     duracion: (Number(atributos.durationInMillis) || 0) / 1000,
+    url: atributos.url ?? null,
   } : null;
 
   // Lo que viene después de la canción que suena. Treinta bastan y el mensaje no crece sin límite.

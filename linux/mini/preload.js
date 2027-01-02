@@ -6,6 +6,8 @@ contextBridge.exposeInMainWorld("anya", {
   alEstado: (f) => ipcRenderer.on("estado", (_, estado) => f(estado)),
   alColores: (f) => ipcRenderer.on("colores", (_, colores) => f(colores)),
   alLetra: (f) => ipcRenderer.on("letra", (_, letra) => f(letra)),
+  alCopiar: (f) => ipcRenderer.on("copiado", () => f()),
+  compartir: () => ipcRenderer.send("compartir"),
   listo: () => ipcRenderer.send("listo"),
   verLetra: (abierta) => ipcRenderer.send("ver-letra", abierta),
   ordenar: (tipo, datos) => ipcRenderer.send("orden", { tipo, datos }),

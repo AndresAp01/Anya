@@ -10,6 +10,7 @@ const CANCION = {
   attributes: {
     name: "Uno", artistName: "Artista", albumName: "Álbum", durationInMillis: 200000,
     artwork: { url: "https://ejemplo/{w}x{h}.jpg" },
+    url: "https://music.apple.com/us/album/x/1?i=2",
   },
 };
 
@@ -66,7 +67,7 @@ test("cuenta el estado inicial al conectarse", () => {
   const { enviados } = conectado({ nowPlayingItem: CANCION, playbackState: 3, currentPlaybackTime: 12.7, volume: 0.5 });
   assert.deepEqual(enviados, [
     { tipo: "sesion", datos: { iniciada: true } },
-    { tipo: "pista", datos: { titulo: "Uno", artista: "Artista", album: "Álbum", portada: "https://ejemplo/{w}x{h}.jpg", duracion: 200 } },
+    { tipo: "pista", datos: { titulo: "Uno", artista: "Artista", album: "Álbum", portada: "https://ejemplo/{w}x{h}.jpg", duracion: 200, url: "https://music.apple.com/us/album/x/1?i=2" } },
     { tipo: "estado", datos: "pausado" },
     { tipo: "posicion", datos: { segundos: 12 } },
     { tipo: "volumen", datos: 0.5 },

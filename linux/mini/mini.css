@@ -106,6 +106,14 @@ main {
 #aviso-volumen i { display: block; height: 100%; background: var(--acento); transform-origin: left; transform: scaleX(var(--nivel, 0)); transition: transform .15s; }
 #aviso-volumen b { width: 38px; text-align: right; font-weight: 600; }
 
+#nota {
+  position: absolute; left: 50%; top: 44px; translate: -50% -6px; z-index: 3; opacity: 0; pointer-events: none;
+  padding: 8px 16px; border-radius: 30px; font-size: 12px; font-weight: 600; white-space: nowrap;
+  background: color-mix(in srgb, var(--fondo) 85%, transparent); box-shadow: 0 8px 24px rgb(0 0 0 / .35);
+  transition: opacity .25s, translate .3s var(--rebote);
+}
+#nota.visible { opacity: 1; translate: -50% 0; }
+
 /* Textos centrados; si no caben, se deslizan de lado a lado. */
 #textos { width: 100%; margin-top: 22px; }
 .linea { width: 100%; overflow: hidden; white-space: nowrap; }

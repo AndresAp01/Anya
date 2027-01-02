@@ -22,6 +22,7 @@
     aleatorio: aleatorio === true,
     repetir: repetir ?? "no",
     cola: cola ?? [],
+    compartible: !!pista?.url,
   });
 
   const reloj = (segundos) => {

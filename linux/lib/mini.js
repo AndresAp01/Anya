@@ -1,12 +1,13 @@
 // La ventana del minirreproductor: la abre, le cuenta el estado y el tema, y pasa sus órdenes al
 // reproductor de Apple después de que `nucleo` las admita.
 
-const { app, BrowserWindow } = require("electron");
+const { app, BrowserWindow, clipboard } = require("electron");
 const { execFile } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 
 const { crearBuscador, crearSeguidor } = require("./letra");
+const { copiarEnlace } = require("./navegacion");
 const { leerColores } = require("./tema");
 
 const TITULO = "Anya mini";
@@ -84,6 +85,9 @@ const crearMini = (reproductor, ordenar) => {
       actualizar();
     });
     web.ipc.on("ver-letra", (_, abierta) => letra.abrir(abierta === true));
+    web.ipc.on("compartir", () => {
+      if (copiarEnlace(JSON.parse(reproductor.estado()), clipboard)) enviar("copiado");
+    });
     web.ipc.on("orden", (_, orden) => {
       const admitida = reproductor.orden(JSON.stringify(orden));
       if (admitida) ordenar(admitida);

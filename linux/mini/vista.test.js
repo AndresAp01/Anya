@@ -8,7 +8,7 @@ const ESTADO = { sesion_iniciada: true, pista: PISTA, estado: "sonando", posicio
 test("dibuja la canción que suena", () => {
   assert.deepEqual(vista(ESTADO), {
     titulo: "Uno", artista: "Artista", album: "A", portada: "https://is1-ssl.mzstatic.com/x/640x640bb.jpg",
-    sonando: true, cargando: false, enVivo: false, posicion: 72, duracion: 200, activa: true, volumen: 1, aleatorio: false, repetir: "no", cola: [],
+    sonando: true, cargando: false, enVivo: false, posicion: 72, duracion: 200, activa: true, volumen: 1, aleatorio: false, repetir: "no", cola: [], compartible: false,
   });
 });
 
@@ -114,4 +114,8 @@ test("pasa el volumen, o nada si aún no se sabe", () => {
 
 test("el botón de repetir va de nada a todo, a una y vuelta", () => {
   assert.deepEqual(["no", "todo", "una"].map(siguienteRepeticion), ["todo", "una", "no"]);
+});
+
+test("solo se puede compartir una canción con enlace", () => {
+  assert.equal(vista({ ...ESTADO, pista: { ...PISTA, url: "https://music.apple.com/x" } }).compartible, true);
 });
