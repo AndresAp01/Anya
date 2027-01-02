@@ -15,7 +15,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-light.svg" />
-  <img src="docs/assets/hero-dark.svg" width="900" alt="Anya: Apple Music en una ventana propia para Windows y Linux, con el mismo núcleo en Rust y un minirreproductor en Linux" />
+  <img src="docs/assets/hero-dark.svg" width="900" alt="Anya: Apple Music en una ventana propia para Windows y Linux, con el mismo núcleo en Rust y un minirreproductor con letra en Linux" />
 </picture>
 
 </div>
@@ -24,7 +24,7 @@
 
 > La web de Apple Music funciona, pero una pestaña del navegador no es una aplicación: no tiene ventana propia, ni título con la canción, ni un perfil separado, y tarda varios segundos en empezar a sonar.
 >
-> **Anya envuelve la web de Apple Music en una aplicación de escritorio.** En Windows 11 usa Tauri 2 con WebView2 y el DRM que ya trae Edge. En Linux usa el Electron de castLabs, que incluye Widevine, y además sigue en segundo plano y tiene minirreproductor. No toca el token de Apple ni pide licencias por su cuenta. Hace falta una suscripción activa a Apple Music; en Linux solo se ha probado en Omarchy (x86_64).
+> **Anya envuelve la web de Apple Music en una aplicación de escritorio.** En Windows 11 usa Tauri 2 con WebView2 y el DRM que ya trae Edge. En Linux usa el Electron de castLabs, que incluye Widevine, y además sigue en segundo plano y tiene minirreproductor con letra sincronizada. No toca el token de Apple ni pide licencias por su cuenta. Hace falta una suscripción activa a Apple Music; en Linux solo se ha probado en Omarchy (x86_64).
 
 <br />
 
@@ -47,7 +47,7 @@
 | **Rust** | Sí | Núcleo en Rust, el resto JavaScript | Sí | — |
 | **Ventana y título propios** | Sí | Sí | Sí | No |
 | **Segundo plano e icono en la barra** | Pendiente | Sí | — | No |
-| **Minirreproductor** | Pendiente | Sí | — | — |
+| **Minirreproductor** | Pendiente | Sí, con letra | — | — |
 | **Peso** | Ligero: WebView2 ya está en el sistema | Unos 270 MB | El más complejo de mantener | — |
 | **Coste** | 0 | 0 | 0 | 0 |
 
@@ -100,14 +100,21 @@ El contrato que permite cambiar de motor o pasar a la API oficial sin rehacer lo
 ```rust
 enum Evento {
     Sesion { iniciada: bool },
-    Pista(Option<Pista>),          // título, artista, álbum, portada, duración
+    Pista(Option<Pista>),          // título, artista, álbum, portada, duración, enlace
     Estado(EstadoReproduccion),    // detenido, cargando, sonando, en pausa
     Posicion { segundos: f64 },
     Volumen(f32),
+    Aleatorio(bool),
+    Repetir(Repetir),             // no, una, todo
+    Cola(Vec<EnCola>),            // lo que viene después
     Error { codigo: String },
 }
 
-enum Orden { Reproducir, Pausar, Siguiente, Anterior, IrA { segundos: f64 } }
+enum Orden {
+    Reproducir, Pausar, Siguiente, Anterior,
+    IrA { segundos: f64 }, IrACola { indice: u32 },
+    Volumen { nivel: f32 }, Aleatorio { activo: bool }, Repetir { modo: Repetir },
+}
 ```
 
 Decisiones técnicas (detalle en [ADR-0002](docs/adr/0002-arquitectura.md)):
@@ -202,12 +209,18 @@ El lanzador apunta a esta copia del repositorio: si la mueves, vuelve a ejecutar
 
 Se abre desde el icono de la barra o con `Ctrl+M` en la ventana principal. Es una tarjeta de 360×540 con la portada en grande, el título, el artista y el álbum, la barra de progreso y los botones de anterior, reproducir o pausar y siguiente ([ADR-0004](docs/adr/0004-minirreproductor.md)).
 
-- La portada respira al sonar y entra por el lado hacia el que se avanza; los textos largos se deslizan. Respeta la preferencia de movimiento reducido.
-- `Espacio` pausa o reanuda, las flechas saltan 5 s y `Esc` o `Ctrl+M` lo cierran.
-- En Hyprland flota y queda fijado encima, sin tocar tu configuración.
-- Usa los colores de tu tema de Omarchy y cambia con él; fuera de Omarchy, colores oscuros fijos.
-- Sin volumen, aleatorio, cola ni letra de las canciones por ahora.
-- Las animaciones cuestan: cerca del 17 % de un núcleo mientras suena y 0 % en pausa (medido a 200 Hz con una maqueta).
+- **Letra sincronizada** (`L`): la línea que se canta queda centrada, grande, con brillo y las letras ondeando; un clic en una línea salta ahí. Sale de [LRCLIB](https://lrclib.net), así que faltan algunas canciones y otras vienen sin sincronizar ([ADR-0005](docs/adr/0005-letra.md)).
+- **Volumen** con la rueda del ratón o las flechas arriba y abajo.
+- **Extras** (`M`), plegados bajo una flecha: volumen, aleatorio, repetir, a continuación (`C`, las 30 canciones siguientes), copiar enlace y temporizador (`T`: 15, 30 o 60 minutos, o al terminar la canción).
+- **Modo compacto** (`K`): una franja de 360×112 con portada, título, artista, los tres botones y una línea de progreso.
+- `Espacio` pausa o reanuda, las flechas izquierda y derecha saltan 5 s y `Esc` o `Ctrl+M` lo cierran.
+- En Hyprland flota, queda fijado encima y sin la barra de título de Omarchy, sin tocar tus archivos de configuración.
+- Usa los colores de tu tema de Omarchy y cambia con él; fuera de Omarchy, colores oscuros fijos. Respeta la preferencia de movimiento reducido.
+- Las animaciones cuestan. Con una maqueta a 200 Hz: cerca del 17 % de un núcleo sonando (medido antes de los extras y la letra), 14 % con la letra ondeando y 0 % en pausa.
+
+#### Icono
+
+El icono por defecto es **Brasa**. En el icono de la barra, «Icono» permite elegir entre ocho; las propuestas y sus fuentes están en [docs/assets/icono/](docs/assets/icono/README.md).
 
 Para desarrollar, dentro de `linux/`:
 
@@ -235,7 +248,7 @@ node --test app/src/puente.test.js app/src/precarga.test.js
 - `puente.js`: pruebas con un reproductor de Apple simulado.
 - Reproducción real: lista manual corta antes de cada versión, porque necesita una cuenta con suscripción.
 
-Decisiones: [reproducción](docs/adr/0001-reproduccion.md), [arquitectura](docs/adr/0002-arquitectura.md), [Linux](docs/adr/0003-linux.md) y [minirreproductor](docs/adr/0004-minirreproductor.md). Tareas abiertas: [docs/pendientes.md](docs/pendientes.md).
+Decisiones: [reproducción](docs/adr/0001-reproduccion.md), [arquitectura](docs/adr/0002-arquitectura.md), [Linux](docs/adr/0003-linux.md), [minirreproductor](docs/adr/0004-minirreproductor.md) y [letra](docs/adr/0005-letra.md). Tareas abiertas: [docs/pendientes.md](docs/pendientes.md).
 
 </details>
 
@@ -246,7 +259,8 @@ Decisiones: [reproducción](docs/adr/0001-reproduccion.md), [arquitectura](docs/
 - **La web de Apple es contenido remoto.** Solo puede enviar los mensajes del contrato, y solo desde `https://music.apple.com` (en Windows, `allow-evento` en `app/capabilities/web-de-apple.json`; en Linux, `linux/lib/mensajes.js`), sin acceso a archivos ni comandos.
 - **Rust valida el mensaje.** Descarta lo que no entiende, y los enlaces fuera de dominios de Apple se abren en el navegador del sistema, solo si son `http` o `https`.
 - **Permisos en Linux:** a los dominios de Apple solo se les concede el DRM, la pantalla completa y copiar al portapapeles.
-- **El minirreproductor** solo trae de internet las portadas de `mzstatic.com` (política de contenido de su página), y solo puede recibir estado y colores y pedir órdenes del contrato.
+- **El minirreproductor** solo trae de internet las portadas de `mzstatic.com` (política de contenido de su página). La letra, copiar el enlace y el temporizador los hace el proceso principal; la ventana solo los pide.
+- **La letra sale de un tercero.** Solo con la letra abierta, Anya envía a [LRCLIB](https://lrclib.net) el título, el artista, el álbum y la duración de la canción (como en cualquier consulta web, ve también tu dirección IP). No se envía nada de la cuenta de Apple. Lo encontrado se guarda en memoria hasta salir, no en disco, y LRCLIB no publica licencia de las letras.
 - **La sesión** vive en el perfil de WebView2 en Windows y en `~/.config/anya` en Linux; al desarrollar, en `.perfil`, que Git ignora. Anya nunca lee ni registra la contraseña ni los tokens.
 - **Sin atajos con el DRM.** No se extrae audio, no se evade la licencia y no se hacen peticiones propias con la sesión del usuario.
 - **Riesgo con Apple.** Esto es una lectura de textos públicos, no asesoría legal: los términos de Apple no contemplan con claridad una app que envuelve su web. Está explicado en [ADR-0002](docs/adr/0002-arquitectura.md).
@@ -260,12 +274,12 @@ Decisiones: [reproducción](docs/adr/0001-reproduccion.md), [arquitectura](docs/
 | 1. **Base:** pasar el prototipo a Tauri con `nucleo`, `app` y `puente.js` | **Hecho** (compila sin Visual Studio) |
 | 2. **Medir la carga** y decidir qué se puede acelerar | **Hecho** ([rapidez.md](docs/rapidez.md)) |
 | 3. **Uso diario:** segundo plano, icono en la barra y arranque con la sesión | **Linux: hecho** · Windows: pendiente |
-| 3. **Uso diario:** minirreproductor | **Linux: hecho** · Windows: pendiente |
+| 3. **Uso diario:** minirreproductor con letra, extras y modo compacto | **Linux: hecho** · Windows: pendiente |
 | 3. **Uso diario:** teclas multimedia y notificaciones | **Linux: control desde la barra** (teclas físicas sin probar) · Windows: pendiente · notificaciones: pendientes |
 | 4. **Extras:** Discord, Last.fm, instalador y actualizaciones | Pendiente |
 | 5. **Después:** Linux y la vía C si hay cuenta de desarrollador | **Linux: primera versión hecha** · vía C pendiente |
 
-**Linux:** usa el Electron de castLabs; `nucleo`, `puente.js` y `precarga.js` son los mismos que en Windows. Límites conocidos: sin ARM64 ni instalador, ocupa memoria en segundo plano, las secciones sin visitar pueden dar tirones la primera vez y, según [Sidra](https://github.com/wimpysworld/sidra/wiki), la web de Apple no ofrece audio sin pérdida en Linux.
+**Linux:** usa el Electron de castLabs; `nucleo`, `puente.js` y `precarga.js` son los mismos que en Windows. Windows recibe por eso los cambios del núcleo y del puente, además del icono nuevo, pero no tiene minirreproductor y nada de esto se ha probado allí. Límites conocidos: sin ARM64 ni instalador, ocupa memoria en segundo plano, las secciones sin visitar pueden dar tirones la primera vez y, según [Sidra](https://github.com/wimpysworld/sidra/wiki), la web de Apple no ofrece audio sin pérdida en Linux.
 
 <br />
 
@@ -282,7 +296,7 @@ Lo que no hace: extraer audio, saltarse el DRM ni apropiarse del token de la web
 <div align="center">
 
 <sub>
-Documentación: <a href="docs/adr/0001-reproduccion.md">ADR-0001</a> · <a href="docs/adr/0002-arquitectura.md">ADR-0002</a> · <a href="docs/adr/0003-linux.md">ADR-0003</a> · <a href="docs/adr/0004-minirreproductor.md">ADR-0004</a> · <a href="docs/rapidez.md">Rapidez</a> · <a href="docs/pendientes.md">Pendientes</a><br />
+Documentación: <a href="docs/adr/0001-reproduccion.md">ADR-0001</a> · <a href="docs/adr/0002-arquitectura.md">ADR-0002</a> · <a href="docs/adr/0003-linux.md">ADR-0003</a> · <a href="docs/adr/0004-minirreproductor.md">ADR-0004</a> · <a href="docs/adr/0005-letra.md">ADR-0005</a> · <a href="docs/rapidez.md">Rapidez</a> · <a href="docs/pendientes.md">Pendientes</a><br />
 Proyecto personal de <a href="https://github.com/AndresAp01">AndresAp01</a> · Sin afiliación con Apple Inc.
 </sub>
 
