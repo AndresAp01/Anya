@@ -7,7 +7,7 @@
     return url?.protocol === "https:" && url.hostname.endsWith(".mzstatic.com") ? url.href : null;
   };
 
-  const vista = ({ sesion_iniciada, pista, estado, posicion }) => ({
+  const vista = ({ sesion_iniciada, pista, estado, posicion, volumen }) => ({
     titulo: pista?.titulo ?? (sesion_iniciada === false ? "Inicia sesión en Anya" : "Nada sonando"),
     artista: pista?.artista ?? "",
     album: pista?.album ?? "",
@@ -18,6 +18,7 @@
     posicion: pista ? posicion : 0,
     duracion: pista?.duracion ?? 0,
     activa: !!pista,
+    volumen: volumen ?? null,
   });
 
   const reloj = (segundos) => {
@@ -54,7 +55,10 @@
 
   const lineaActual = (lineas, segundos) => lineas.findLastIndex((l) => l.t <= segundos);
 
-  const api = { vista, reloj, crearArrastre, tiempoEstimado, lineaActual };
+  // Cinco puntos por paso, sin arrastrar los decimales de la suma.
+  const subirVolumen = (nivel, pasos) => Math.min(1, Math.max(0, Math.round(nivel * 20 + pasos) / 20));
+
+  const api = { vista, reloj, crearArrastre, tiempoEstimado, lineaActual, subirVolumen };
   if (typeof module === "object") module.exports = api;
   else Object.assign(window, api);
 })();

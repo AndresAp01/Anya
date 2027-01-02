@@ -155,6 +155,32 @@ $("ver-letra").onclick = alternarLetra;
 document.addEventListener("mousedown", (e) => e.target.closest("button") && e.preventDefault());
 $("letra").onwheel = () => { manoHasta = performance.now() + 4000; };
 
+// Volumen: rueda del ratón o flechas arriba y abajo. `pedido` recuerda lo último que se pidió, porque
+// la rueda va más deprisa que la respuesta del reproductor.
+let volumen = null;
+let pedido = null;
+let olvidar;
+let ocultar;
+const moverVolumen = (pasos) => {
+  if (volumen === null) return;
+  pedido = window.subirVolumen(pedido ?? volumen, pasos);
+  window.anya.ordenar("volumen", { nivel: pedido });
+  pintarVolumen(pedido);
+  clearTimeout(olvidar);
+  olvidar = setTimeout(() => { pedido = null; }, 800);
+  $("aviso-volumen").classList.add("visible");
+  clearTimeout(ocultar);
+  ocultar = setTimeout(() => $("aviso-volumen").classList.remove("visible"), 1200);
+};
+const pintarVolumen = (nivel) => {
+  $("aviso-volumen").style.setProperty("--nivel", nivel);
+  $("aviso-volumen").querySelector("b").textContent = `${Math.round(nivel * 100)} %`;
+};
+document.addEventListener("wheel", (e) => {
+  if (!e.deltaY || e.target.closest("#letra")) return;
+  moverVolumen(e.deltaY < 0 ? 1 : -1);
+});
+
 window.anya.alEstado((estado) => {
   const v = window.vista(estado);
   document.body.classList.toggle("vacio", !v.activa);
@@ -175,6 +201,7 @@ window.anya.alEstado((estado) => {
     $("textos").classList.add("cambia");
   }
   ponerPortada(v.portada);
+  volumen = v.volumen;
 
   $("alternar").title = v.sonando ? "Pausar" : "Reproducir";
   $("alternar").setAttribute("aria-label", $("alternar").title);
@@ -204,6 +231,9 @@ for (const id of ["anterior", "siguiente"]) {
 document.addEventListener("keydown", (e) => {
   if (e.code === "KeyL" && !e.ctrlKey) {
     if (!e.repeat) alternarLetra();
+  } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+    e.preventDefault();
+    moverVolumen(e.key === "ArrowUp" ? 1 : -1);
   } else if (e.code === "Space" && !(e.target instanceof HTMLButtonElement)) {
     e.preventDefault();
     $("alternar").click();

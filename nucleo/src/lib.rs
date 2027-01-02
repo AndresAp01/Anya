@@ -46,6 +46,8 @@ pub enum Orden {
     Siguiente,
     Anterior,
     IrA { segundos: f64 },
+    /// De 0 a 1.
+    Volumen { nivel: f32 },
 }
 
 /// Lo último que se sabe del reproductor.
@@ -67,6 +69,7 @@ impl Reproductor {
             Orden::IrA { segundos } => {
                 self.pista.as_ref().is_some_and(|p| (0.0..=p.duracion).contains(segundos))
             }
+            Orden::Volumen { nivel } => (0.0..=1.0).contains(nivel),
             _ => true,
         }
     }
@@ -183,6 +186,16 @@ mod tests {
         assert!(r.admite(&Orden::IrA { segundos: 200.0 }));
         for segundos in [-1.0, 201.0, f64::NAN] {
             assert!(!r.admite(&Orden::IrA { segundos }));
+        }
+    }
+
+    #[test]
+    fn el_volumen_va_de_cero_a_uno() {
+        let r = Reproductor::default();
+        assert!(r.admite(&Orden::Volumen { nivel: 0.0 }));
+        assert!(r.admite(&Orden::Volumen { nivel: 1.0 }));
+        for nivel in [-0.1, 1.1, f32::NAN] {
+            assert!(!r.admite(&Orden::Volumen { nivel }));
         }
     }
 

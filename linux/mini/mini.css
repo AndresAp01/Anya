@@ -93,6 +93,19 @@ main {
 #vacio svg { width: 96px; height: 96px; opacity: .8; }
 .sin-portada #vacio { opacity: 1; }
 
+/* El volumen asoma sobre la portada al cambiarlo. */
+#aviso-volumen {
+  position: absolute; left: 50%; top: 44px; translate: -50% -6px; z-index: 3; opacity: 0; pointer-events: none;
+  display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 30px;
+  background: color-mix(in srgb, var(--fondo) 82%, transparent); box-shadow: 0 8px 24px rgb(0 0 0 / .35);
+  font-size: 12px; font-variant-numeric: tabular-nums; transition: opacity .25s, translate .3s var(--rebote);
+}
+#aviso-volumen.visible { opacity: 1; translate: -50% 0; }
+#aviso-volumen svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#aviso-volumen .nivel { width: 96px; height: 4px; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--texto) 20%, transparent); }
+#aviso-volumen i { display: block; height: 100%; background: var(--acento); transform-origin: left; transform: scaleX(var(--nivel, 0)); transition: transform .15s; }
+#aviso-volumen b { width: 38px; text-align: right; font-weight: 600; }
+
 /* Textos centrados; si no caben, se deslizan de lado a lado. */
 #textos { width: 100%; margin-top: 24px; }
 .linea { width: 100%; overflow: hidden; white-space: nowrap; }

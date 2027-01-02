@@ -134,6 +134,8 @@ test("cumple las órdenes con el reproductor de Apple", () => {
   p.avanzar();
   for (const tipo of ["reproducir", "pausar", "siguiente", "anterior"]) p.ventana.__anyaOrden({ tipo });
   p.ventana.__anyaOrden({ tipo: "ir_a", datos: { segundos: 30 } });
+  p.ventana.__anyaOrden({ tipo: "volumen", datos: { nivel: 0.4 } });
+  assert.equal(p.ventana.MusicKit.getInstance().volume, 0.4);
   p.ventana.__anyaOrden({ tipo: "otra" });
   assert.deepEqual(hecho, ["play", "pause", "siguiente", "anterior", "ir 30"]);
 });

@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { vista, reloj, crearArrastre, tiempoEstimado, lineaActual } = require("./vista");
+const { vista, reloj, crearArrastre, tiempoEstimado, lineaActual, subirVolumen } = require("./vista");
 
 const PISTA = { titulo: "Uno", artista: "Artista", album: "A", portada: "https://is1-ssl.mzstatic.com/x/{w}x{h}bb.{f}", duracion: 200 };
 const ESTADO = { sesion_iniciada: true, pista: PISTA, estado: "sonando", posicion: 72, volumen: 1, error: null };
@@ -8,7 +8,7 @@ const ESTADO = { sesion_iniciada: true, pista: PISTA, estado: "sonando", posicio
 test("dibuja la canción que suena", () => {
   assert.deepEqual(vista(ESTADO), {
     titulo: "Uno", artista: "Artista", album: "A", portada: "https://is1-ssl.mzstatic.com/x/640x640bb.jpg",
-    sonando: true, cargando: false, enVivo: false, posicion: 72, duracion: 200, activa: true,
+    sonando: true, cargando: false, enVivo: false, posicion: 72, duracion: 200, activa: true, volumen: 1,
   });
 });
 
@@ -98,4 +98,16 @@ test("los botones de las esquinas van después de main para que reciban el rató
   for (const id of ["cerrar", "ver-letra"]) {
     assert.ok(html.indexOf(`id="${id}"`) > html.indexOf("</main>"), id);
   }
+});
+
+test("sube y baja el volumen de cinco en cinco sin salirse", () => {
+  assert.equal(subirVolumen(0.5, 1), 0.55);
+  assert.equal(subirVolumen(0.52, -1), 0.45);
+  assert.equal(subirVolumen(1, 1), 1);
+  assert.equal(subirVolumen(0.03, -1), 0);
+});
+
+test("pasa el volumen, o nada si aún no se sabe", () => {
+  assert.equal(vista({ estado: "pausado", volumen: 0.3 }).volumen, 0.3);
+  assert.equal(vista({ estado: "pausado", volumen: null }).volumen, null);
 });

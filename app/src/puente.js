@@ -34,6 +34,7 @@
     siguiente: (mk) => mk.skipToNextItem(),
     anterior: (mk) => mk.skipToPreviousItem(),
     ir_a: (mk, { segundos }) => mk.seekToTime(segundos),
+    volumen: (mk, { nivel }) => { mk.volume = nivel; },
   };
 
   const conectar = (mk) => {
