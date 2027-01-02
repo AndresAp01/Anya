@@ -84,3 +84,12 @@ test("al abrir consulta una vez por canción e ignora la respuesta de la anterio
   assert.deepEqual(pedidas, ["Uno", "Dos"]);
   assert.deepEqual(enviado, ["cargando", "cargando", "no-hay"]);
 });
+
+test("una línea desmesurada se recorta: la letra la escribe cualquiera", async () => {
+  const buscar = crearBuscador(async () => ({ ok: true, status: 200, json: async () => ({ syncedLyrics: `[00:01.00] ${"a".repeat(100000)}` }) }));
+  const letra = await buscar({ titulo: "t", artista: "a", album: "", duracion: 10 });
+  assert.equal(letra.lineas[0].linea.length, 300);
+  const plana = await crearBuscador(async () => ({ ok: true, status: 200, json: async () => ({ plainLyrics: "b".repeat(100000) }) }))(
+    { titulo: "t", artista: "a", album: "", duracion: 10 });
+  assert.equal(plana.lineas[0].linea.length, 300);
+});

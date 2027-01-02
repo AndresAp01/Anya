@@ -10,3 +10,11 @@ Patrick pidió el 2026-12-29 que las canciones carguen rápido. Se midió y se r
 ## Electron
 
 Al publicar la 0.1.0, castLabs no tenía una versión estable más nueva que la 45.5.0+wvcus y el Electron oficial iba en la 45.8.3, con arreglos de Chromium y V8. Subir en cuanto salga y publicar una versión nueva.
+
+## Seguridad: lo que puede esperar
+
+Salió de la revisión previa a la 0.1.0; nada permite a una web ajena leer la sesión.
+
+- **Fusibles de Electron.** `RunAsNode`, `NODE_OPTIONS` e `--inspect` siguen activos. Aprovecharlos exige ejecutar código como el usuario, que ya podría editar Anya. Si se cambian, hay que volver a probar el DRM.
+- **Windows.** Por lectura del código, las ventanas emergentes podrían navegar fuera de Apple (`app/src/main.rs`). Comprobarlo y cerrarlo antes de publicar una versión de Windows.
+- **Cifrado de la sesión.** Electron la guarda sin cifrar; en Linux su cifrado apenas protegería sin un llavero.

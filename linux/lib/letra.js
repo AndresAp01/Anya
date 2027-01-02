@@ -4,12 +4,15 @@
 const API = "https://lrclib.net/api";
 const CABECERAS = { "User-Agent": "Anya/0.1.0" };
 const MAXIMO = 400; // líneas; una letra más larga no es una canción
+// La letra la puede publicar cualquiera: ni el texto ni cada línea pueden ser desmesurados.
+const TEXTO = 200000;
+const LINEA = 300;
 
-const leerLrc = (texto) => texto.split("\n").flatMap((fila) => {
+const leerLrc = (texto) => texto.slice(0, TEXTO).split("\n").flatMap((fila) => {
   const [, marcas, linea] = fila.match(/^((?:\[\d+:\d+(?:\.\d+)?\])+)(.*)$/) ?? [];
   if (!marcas) return [];
   return [...marcas.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)]
-    .map(([, m, s]) => ({ t: Number(m) * 60 + Number(s), linea: linea.trim() }));
+    .map(([, m, s]) => ({ t: Number(m) * 60 + Number(s), linea: linea.trim().slice(0, LINEA) }));
 }).sort((a, b) => a.t - b.t).slice(0, MAXIMO);
 
 const interpretar = (dato) => {
@@ -18,7 +21,7 @@ const interpretar = (dato) => {
     if (lineas.length) return { tipo: "sincronizada", lineas };
   }
   if (dato?.plainLyrics) {
-    return { tipo: "plana", lineas: dato.plainLyrics.split("\n").slice(0, MAXIMO).map((linea) => ({ linea })) };
+    return { tipo: "plana", lineas: dato.plainLyrics.slice(0, TEXTO).split("\n").slice(0, MAXIMO).map((linea) => ({ linea: linea.slice(0, LINEA) })) };
   }
   return { tipo: dato?.instrumental ? "instrumental" : "no-hay" };
 };

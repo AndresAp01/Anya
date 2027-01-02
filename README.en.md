@@ -277,6 +277,7 @@ Decisions: [playback](docs/adr/0001-reproduccion.md), [architecture](docs/adr/00
 - **Permissions on Linux:** Apple domains are only granted DRM, full screen and copy to clipboard.
 - **The miniplayer** only fetches artwork from `mzstatic.com` over the internet (its page's content policy). Lyrics, copying the link and the timer are handled by the main process; the window only asks for them.
 - **Lyrics come from a third party.** Only while lyrics are open, Anya sends [LRCLIB](https://lrclib.net) the song's title, artist, album and duration (as with any web request, it also sees your IP address). Nothing from your Apple account is sent. What is found is kept in memory until you quit, not on disk, and LRCLIB does not publish a license for the lyrics.
+- **The session is stored unencrypted.** Anyone who can read `~/.config/anya` has your Apple session: don't share it, don't push it with your dotfiles, and delete it (with Anya closed) to sign out on that computer.
 - **The session** lives in the WebView2 profile on Windows and in `~/.config/anya` on Linux; during development, in `.perfil`, which Git ignores. Anya never reads or logs your password or tokens.
 - **No DRM shortcuts.** No audio is extracted, the license is not bypassed and no requests of its own are made with the user's session.
 - **Bundled browser.** castLabs' Electron is usually somewhat behind the official one (0.1.0 ships 45.5.0), so its Chromium fixes arrive later.

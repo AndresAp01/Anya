@@ -276,6 +276,7 @@ Decisiones: [reproducción](docs/adr/0001-reproduccion.md), [arquitectura](docs/
 - **Permisos en Linux:** a los dominios de Apple solo se les concede el DRM, la pantalla completa y copiar al portapapeles.
 - **El minirreproductor** solo trae de internet las portadas de `mzstatic.com` (política de contenido de su página). La letra, copiar el enlace y el temporizador los hace el proceso principal; la ventana solo los pide.
 - **La letra sale de un tercero.** Solo con la letra abierta, Anya envía a [LRCLIB](https://lrclib.net) el título, el artista, el álbum y la duración de la canción (como en cualquier consulta web, ve también tu dirección IP). No se envía nada de la cuenta de Apple. Lo encontrado se guarda en memoria hasta salir, no en disco, y LRCLIB no publica licencia de las letras.
+- **La sesión se guarda sin cifrar.** Quien pueda leer `~/.config/anya` tiene tu sesión de Apple: no la compartas, no la subas con tus dotfiles y bórrala (con Anya cerrada) para cerrar sesión en ese equipo.
 - **La sesión** vive en el perfil de WebView2 en Windows y en `~/.config/anya` en Linux; al desarrollar, en `.perfil`, que Git ignora. Anya nunca lee ni registra la contraseña ni los tokens.
 - **Sin atajos con el DRM.** No se extrae audio, no se evade la licencia y no se hacen peticiones propias con la sesión del usuario.
 - **Navegador incluido.** El Electron de castLabs suele ir algo por detrás del oficial (la 0.1.0 lleva el 45.5.0), así que sus arreglos de Chromium llegan más tarde.

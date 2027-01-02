@@ -23,7 +23,7 @@ const permisoConcedido = (permiso, url) => PERMISOS.includes(permiso) && esDeApp
 const copiarEnlace = (estado, portapapeles) => {
   const url = estado.pista?.url;
   if (!esDeApple(url)) return false;
-  portapapeles.writeText(url);
+  portapapeles.writeText(leer(url).href); // sin espacios ni saltos que traiga el original
   return true;
 };
 

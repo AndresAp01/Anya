@@ -52,3 +52,9 @@ test("solo copia enlaces de Apple", () => {
   }
   assert.deepEqual(copiados, ["https://music.apple.com/x"]);
 });
+
+test("el enlace copiado va normalizado, sin saltos de línea", () => {
+  let copiado;
+  require("./navegacion").copiarEnlace({ pista: { url: "https://music.apple.com/\n;id" } }, { writeText: (t) => { copiado = t; } });
+  assert.equal(copiado, "https://music.apple.com/;id");
+});

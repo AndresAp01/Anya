@@ -12,7 +12,8 @@ const { ICONOS, leerElegido, guardarElegido, rutas, ponerEnLanzador } = require(
 const { crearReceptor } = require("./lib/mensajes");
 const { crearMini } = require("./lib/mini");
 const { crearRecuperador } = require("./lib/recuperar");
-const { esDeApple, puedeAbrirFuera, esFalloDeRed, permisoConcedido } = require("./lib/navegacion");
+const { puedeAbrirFuera, esFalloDeRed, permisoConcedido } = require("./lib/navegacion");
+const { vigilar, crearFreno } = require("./lib/vigilancia");
 
 const WEB = "https://music.apple.com/";
 const GUIONES = ["puente.js", "precarga.js"].map((nombre) =>
@@ -37,30 +38,13 @@ const ponerIcono = (ventana) => {
     __dirname, grande);
 };
 
-const abrirFuera = (url) => {
+const abrirFuera = crearFreno((url) => {
   if (puedeAbrirFuera(url)) {
     shell.openExternal(url).catch((e) => console.error("No se pudo abrir el enlace:", e.message));
   }
-};
-
-// Vale también para las ventanas emergentes del inicio de sesión.
-app.on("web-contents-created", (_, contenido) => {
-  const vigilar = (evento) => {
-    if (evento.isMainFrame && !esDeApple(evento.url)) {
-      evento.preventDefault();
-      abrirFuera(evento.url);
-    }
-  };
-  contenido.on("will-navigate", vigilar);
-  contenido.on("will-redirect", vigilar);
-  contenido.setWindowOpenHandler(({ url }) => {
-    if (esDeApple(url) || url === "about:blank") return { action: "allow" };
-    abrirFuera(url);
-    return { action: "deny" };
-  });
-  // La web de Apple pide confirmar antes de salir y Electron, en vez de preguntar, no cierra.
-  contenido.on("will-prevent-unload", (evento) => evento.preventDefault());
 });
+
+app.on("web-contents-created", (_, contenido) => vigilar(contenido, abrirFuera));
 
 function crearVentana({ oculta = false } = {}) {
   const ventana = new BrowserWindow({
@@ -152,6 +136,8 @@ function crearBandeja(ventana) {
 
 function iniciar() {
   app.whenReady().then(async () => {
+    // Sin menú por defecto tampoco hay herramientas de desarrollo en ninguna ventana.
+    Menu.setApplicationMenu(null);
     ipcMain.on("guiones", (e) => { e.returnValue = GUIONES; });
     session.defaultSession.setPermissionRequestHandler((_, permiso, responder, detalles) =>
       responder(permisoConcedido(permiso, detalles.requestingUrl)));

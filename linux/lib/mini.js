@@ -105,6 +105,9 @@ const crearMini = (reproductor, ordenar) => {
     });
     const web = ventana.webContents;
     let pendienteDeFijar;
+    // El mini solo muestra su propia página.
+    web.on("will-navigate", (e) => e.preventDefault());
+    web.setWindowOpenHandler(() => ({ action: "deny" }));
     letra = crearSeguidor(buscarLetra, (datos) => enviar("letra", datos));
     ventana.on("page-title-updated", (e) => e.preventDefault());
 
