@@ -1,0 +1,30 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const { esDeApple, puedeAbrirFuera, esFalloDeRed } = require("./navegacion");
+
+test("solo acepta dominios de Apple por https", () => {
+  const casos = [
+    ["https://music.apple.com/us/new", true],
+    ["https://idmsa.apple.com/", true],
+    ["https://apple.com/", true],
+    ["http://music.apple.com/", false],
+    ["https://apple.com.ejemplo.net/", false],
+    ["https://pineapple.com/", false],
+    ["https://ejemplo.net/?u=music.apple.com", false],
+    ["file:///C:/Windows", false],
+    ["no es una url", false],
+  ];
+  for (const [url, esperado] of casos) assert.equal(esDeApple(url), esperado, url);
+});
+
+test("fuera solo se abren páginas web", () => {
+  assert.equal(puedeAbrirFuera("https://ejemplo.net/"), true);
+  assert.equal(puedeAbrirFuera("file:///etc/passwd"), false);
+  assert.equal(puedeAbrirFuera("no es una url"), false);
+});
+
+test("distingue un fallo de red", () => {
+  assert.equal(esFalloDeRed(-106, true), true); // sin conexión
+  assert.equal(esFalloDeRed(-3, true), false); // navegación cancelada
+  assert.equal(esFalloDeRed(-106, false), false);
+});
