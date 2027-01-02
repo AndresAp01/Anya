@@ -3,6 +3,7 @@ name = "anya"
 description = "Apple Music para Windows"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 
 [dependencies]
 nucleo = { path = "../nucleo" }

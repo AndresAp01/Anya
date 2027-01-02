@@ -3,6 +3,7 @@ name = "nucleo"
 description = "Estado y reglas del reproductor, sin saber qué motor web lo hace sonar"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
