@@ -170,6 +170,7 @@ Probada en Omarchy (x86_64). Hacen falta Node 22.12 o posterior, Rust y una susc
 
 - Al cerrar la ventana, Anya **sigue en segundo plano** y la música no se corta. Se sale con `Ctrl+Q` o desde su icono en la barra.
 - En ese mismo icono está «Abrir al iniciar sesión», apagado por defecto.
+- **Minirreproductor:** desde ese icono o con `Ctrl+M`; `Esc` lo cierra. Flota fijado encima y usa los colores de tu tema de Omarchy ([ADR-0004](docs/adr/0004-minirreproductor.md)).
 - La sesión de Apple se guarda en `~/.config/anya`.
 
 Para desarrollar, dentro de `linux/`:
