@@ -95,7 +95,7 @@ test("halla la línea que suena", () => {
 // y lo cubra le quita los clics.
 test("los botones de las esquinas van después de main para que reciban el ratón", () => {
   const html = require("node:fs").readFileSync(require("node:path").join(__dirname, "index.html"), "utf8");
-  for (const id of ["cerrar", "ver-letra"]) {
+  for (const id of ["cerrar", "compacto", "ver-letra"]) {
     assert.ok(html.indexOf(`id="${id}"`) > html.indexOf("</main>"), id);
   }
 });

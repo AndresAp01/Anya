@@ -12,6 +12,8 @@ const { copiarEnlace } = require("./navegacion");
 const { leerColores } = require("./tema");
 
 const TITULO = "Anya mini";
+const ALTO = 540;
+const ALTO_COMPACTO = 112;
 const CARPETA = path.join(__dirname, "..", "mini");
 
 const estadoDeOmarchy = () => path.join(
@@ -49,6 +51,7 @@ const vigilarTema = (alCambiar) => {
 
 const crearMini = (reproductor, ordenar) => {
   let ventana;
+  let compacto = false; // se recuerda entre aperturas
   const buscarLetra = crearBuscador();
   let letra; // el seguidor de la ventana abierta
 
@@ -65,10 +68,17 @@ const crearMini = (reproductor, ordenar) => {
     letra.pista(estado.pista);
   };
 
+  // La ventana no se puede redimensionar a mano; hay que permitirlo un momento para hacerlo aquí.
+  const tamano = () => ({ width: 360, height: compacto ? ALTO_COMPACTO : ALTO });
+  const ajustar = () => {
+    ventana.setResizable(true);
+    ventana.setContentSize(tamano().width, tamano().height);
+    ventana.setResizable(false);
+  };
+
   const abrir = () => {
     ventana = new BrowserWindow({
-      width: 360,
-      height: 540,
+      ...tamano(),
       useContentSize: true,
       frame: false,
       resizable: false,
@@ -88,6 +98,7 @@ const crearMini = (reproductor, ordenar) => {
 
     web.ipc.on("listo", () => {
       enviar("colores", colores());
+      enviar("compacto", compacto);
       enviar("dormir", temporizador.actual());
       actualizar();
     });
@@ -96,6 +107,11 @@ const crearMini = (reproductor, ordenar) => {
       if (copiarEnlace(JSON.parse(reproductor.estado()), clipboard)) enviar("copiado");
     });
     web.ipc.on("dormir", (_, modo) => temporizador.poner(modo));
+    web.ipc.on("compacto", (_, si) => {
+      compacto = si === true;
+      ajustar();
+      enviar("compacto", compacto);
+    });
     web.ipc.on("orden", (_, orden) => {
       const admitida = reproductor.orden(JSON.stringify(orden));
       if (admitida) ordenar(admitida);

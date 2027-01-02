@@ -10,6 +10,8 @@ contextBridge.exposeInMainWorld("anya", {
   compartir: () => ipcRenderer.send("compartir"),
   alDormir: (f) => ipcRenderer.on("dormir", (_, datos) => f(datos)),
   dormir: (modo) => ipcRenderer.send("dormir", modo),
+  alCompacto: (f) => ipcRenderer.on("compacto", (_, si) => f(si)),
+  compactar: (si) => ipcRenderer.send("compacto", si),
   listo: () => ipcRenderer.send("listo"),
   verLetra: (abierta) => ipcRenderer.send("ver-letra", abierta),
   ordenar: (tipo, datos) => ipcRenderer.send("orden", { tipo, datos }),

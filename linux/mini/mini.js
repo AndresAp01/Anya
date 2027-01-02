@@ -258,6 +258,20 @@ for (const opcion of $("dormir-opciones").children) {
 window.anya.alDormir((datos) => { dormir = datos; pintarDormir(); });
 setInterval(pintarDormir, 15000);
 
+// Modo compacto. El tamaño de la ventana lo cambia el proceso principal y avisa de vuelta.
+const compactar = () => window.anya.compactar(!document.body.classList.contains("compacto"));
+$("compacto").onclick = compactar;
+window.anya.alCompacto((si) => {
+  if (si) {
+    verPanel(null);
+    if (document.body.classList.contains("con-extras")) alternarExtras();
+  }
+  document.body.classList.toggle("compacto", si);
+  $("compacto").setAttribute("aria-pressed", si);
+  $("compacto").title = si ? "Modo grande (K)" : "Modo compacto (K)";
+  cancion = undefined; // los textos se vuelven a medir con el ancho nuevo
+});
+
 window.anya.alEstado((estado) => {
   const v = window.vista(estado);
   document.body.classList.toggle("vacio", !v.activa);
@@ -314,7 +328,12 @@ for (const id of ["anterior", "siguiente"]) {
   };
 }
 document.addEventListener("keydown", (e) => {
-  if (e.code === "KeyL" && !e.ctrlKey) {
+  const compacto = document.body.classList.contains("compacto");
+  if (e.code === "KeyK" && !e.ctrlKey) {
+    if (!e.repeat) compactar();
+  } else if (compacto && ["KeyL", "KeyC", "KeyM", "KeyT"].includes(e.code)) {
+    // En compacto no hay sitio para paneles.
+  } else if (e.code === "KeyL" && !e.ctrlKey) {
     if (!e.repeat) alternarPanel("letra");
   } else if (e.code === "KeyC" && !e.ctrlKey) {
     if (!e.repeat) alternarPanel("cola");
