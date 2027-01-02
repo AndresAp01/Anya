@@ -195,7 +195,7 @@ El lanzador apunta a esta copia del repositorio: si la mueves, vuelve a ejecutar
 
 - Al cerrar la ventana, Anya **sigue en segundo plano** y la música no se corta. Se sale con `Ctrl+Q` o desde su icono en la barra.
 - En ese mismo icono está «Abrir al iniciar sesión», apagado por defecto. Al abrirse así arranca oculta y prepara la página de inicio.
-- La música se controla desde la barra de Omarchy (MPRIS): reproducir, pausar y saltar.
+- La música se controla desde la barra de Omarchy (MPRIS): reproducir, pausar y cambiar de canción.
 - La sesión de Apple se guarda en `~/.config/anya`.
 
 #### Minirreproductor
@@ -246,7 +246,7 @@ Decisiones: [reproducción](docs/adr/0001-reproduccion.md), [arquitectura](docs/
 - **La web de Apple es contenido remoto.** Solo puede enviar los mensajes del contrato, y solo desde `https://music.apple.com` (en Windows, `allow-evento` en `app/capabilities/web-de-apple.json`; en Linux, `linux/lib/mensajes.js`), sin acceso a archivos ni comandos.
 - **Rust valida el mensaje.** Descarta lo que no entiende, y los enlaces fuera de dominios de Apple se abren en el navegador del sistema, solo si son `http` o `https`.
 - **Permisos en Linux:** a los dominios de Apple solo se les concede el DRM, la pantalla completa y copiar al portapapeles.
-- **El minirreproductor** solo carga archivos propios y las portadas de `mzstatic.com`, y solo puede recibir estado y colores y pedir órdenes del contrato.
+- **El minirreproductor** solo trae de internet las portadas de `mzstatic.com` (política de contenido de su página), y solo puede recibir estado y colores y pedir órdenes del contrato.
 - **La sesión** vive en el perfil de WebView2 en Windows y en `~/.config/anya` en Linux; al desarrollar, en `.perfil`, que Git ignora. Anya nunca lee ni registra la contraseña ni los tokens.
 - **Sin atajos con el DRM.** No se extrae audio, no se evade la licencia y no se hacen peticiones propias con la sesión del usuario.
 - **Riesgo con Apple.** Esto es una lectura de textos públicos, no asesoría legal: los términos de Apple no contemplan con claridad una app que envuelve su web. Está explicado en [ADR-0002](docs/adr/0002-arquitectura.md).
@@ -261,7 +261,7 @@ Decisiones: [reproducción](docs/adr/0001-reproduccion.md), [arquitectura](docs/
 | 2. **Medir la carga** y decidir qué se puede acelerar | **Hecho** ([rapidez.md](docs/rapidez.md)) |
 | 3. **Uso diario:** segundo plano, icono en la barra y arranque con la sesión | **Linux: hecho** · Windows: pendiente |
 | 3. **Uso diario:** minirreproductor | **Linux: hecho** · Windows: pendiente |
-| 3. **Uso diario:** teclas multimedia y notificaciones | **Linux: control desde la barra** (teclas físicas sin probar) · notificaciones pendientes |
+| 3. **Uso diario:** teclas multimedia y notificaciones | **Linux: control desde la barra** (teclas físicas sin probar) · Windows: pendiente · notificaciones: pendientes |
 | 4. **Extras:** Discord, Last.fm, instalador y actualizaciones | Pendiente |
 | 5. **Después:** Linux y la vía C si hay cuenta de desarrollador | **Linux: primera versión hecha** · vía C pendiente |
 
