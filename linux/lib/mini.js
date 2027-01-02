@@ -104,6 +104,7 @@ const crearMini = (reproductor, ordenar) => {
     ventana.on("closed", () => {
       dejarDeVigilar();
       clearTimeout(pendienteDeFijar);
+      letra.abrir(false); // una respuesta que llegue tarde no va a la ventana siguiente
       ventana = undefined;
     });
     ventana.once("ready-to-show", () => {
