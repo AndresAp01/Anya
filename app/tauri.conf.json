@@ -2,6 +2,12 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Anya",
   "identifier": "io.github.andresap01.anya",
-  "app": { "windows": [] },
+  "build": { "frontendDist": "interfaz" },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src ipc: http://ipc.localhost"
+    }
+  },
   "bundle": { "icon": ["icons/icon.ico"] }
 }

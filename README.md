@@ -93,6 +93,7 @@ En ninguna vía se extrae audio ni se evita el DRM. Tampoco se copia el token de
 | `linux/nativo` | Expone `nucleo` a Node con napi-rs | No tiene reglas propias |
 | `puente.js` | Traduce entre el reproductor de Apple y los mensajes de Anya | No toca el token ni hace peticiones propias |
 | `precarga.js` | Quita esperas al poner canciones ([rapidez.md](docs/rapidez.md)) | No lee el token ni pide canciones o licencias por su cuenta |
+| Temas (`tema.rs`, `hoja.rs`, `app/interfaz`, Windows) | Revisan los colores, los convierten en CSS y dibujan la ventana para elegirlos | No aceptan CSS ni código de un tema |
 | `linux/mini` (minirreproductor) | Dibuja el estado que recibe y envía órdenes | No habla con la web de Apple |
 | `linux/lib/letra.js` | Busca la letra en LRCLIB, solo con la letra abierta | No usa la sesión de Apple ni escribe en disco |
 
@@ -176,6 +177,23 @@ No siempre ayuda: con sesión, en uno de los tres arranques no mejoró y no sabe
 
 <br />
 
+## Temas
+
+`Ctrl+Shift+T` abre los temas. Hay nueve de [Omarchy](https://github.com/basecamp/omarchy), y puedes personalizar uno o crear otro con la IA que uses.
+
+Un tema es un archivo `.toml` con colores, con los mismos nombres que usa Omarchy. Bastan tres:
+
+```toml
+name = "Lluvia de neón"
+background = "#10141f"
+foreground = "#cfd8ea"
+accent = "#ff5fa2"
+```
+
+El botón «Abrir la carpeta de temas» muestra dónde ponerlos. Al guardar el archivo, Anya aplica el cambio al momento. Solo lee colores, así que un tema ajeno no puede traer código, y si un texto no se lee bien, lo corrige. Detalle en [ADR-0006](docs/adr/0006-temas.md). Por ahora solo están en Windows.
+
+<br />
+
 ## Empezar
 
 ### Windows
@@ -189,7 +207,7 @@ cargo +stable-x86_64-pc-windows-gnullvm run
 - Al abrirse la ventana, inicia sesión con tu cuenta de Apple; el título de la ventana mostrará la canción que suena.
 - **No hace falta Visual Studio.** Si falta el compilador:  
   `rustup toolchain install stable-x86_64-pc-windows-gnullvm --profile minimal`
-- Al desarrollar, la sesión de Apple se guarda en `.perfil` (ignorada por Git). Borra esa carpeta para cerrar la sesión.
+- Al desarrollar, la sesión de Apple y tus temas se guardan en `.perfil` (ignorada por Git). Para cerrar la sesión, borra su contenido menos la carpeta `temas`.
 
 ### Linux
 
@@ -242,14 +260,14 @@ cargo +stable-x86_64-pc-windows-gnullvm test --workspace
 ```
 
 ```powershell
-node --test app/src/puente.test.js app/src/precarga.test.js
+node --test app/src/puente.test.js app/src/precarga.test.js app/src/tema.test.js
 ```
 
 - `nucleo`: pruebas unitarias con un motor falso, sin red ni ventana.
 - `puente.js`: pruebas con un reproductor de Apple simulado.
 - Reproducción real: lista manual corta antes de cada versión, porque necesita una cuenta con suscripción.
 
-Decisiones: [reproducción](docs/adr/0001-reproduccion.md), [arquitectura](docs/adr/0002-arquitectura.md), [Linux](docs/adr/0003-linux.md), [minirreproductor](docs/adr/0004-minirreproductor.md) y [letra](docs/adr/0005-letra.md). Tareas abiertas: [docs/pendientes.md](docs/pendientes.md).
+Decisiones: [reproducción](docs/adr/0001-reproduccion.md), [arquitectura](docs/adr/0002-arquitectura.md), [Linux](docs/adr/0003-linux.md), [minirreproductor](docs/adr/0004-minirreproductor.md), [letra](docs/adr/0005-letra.md) y [temas](docs/adr/0006-temas.md). Tareas abiertas: [docs/pendientes.md](docs/pendientes.md).
 
 </details>
 
@@ -257,7 +275,7 @@ Decisiones: [reproducción](docs/adr/0001-reproduccion.md), [arquitectura](docs/
 
 ## Seguridad y límites
 
-- **La web de Apple es contenido remoto.** Solo puede enviar los mensajes del contrato, y solo desde `https://music.apple.com` (en Windows, `allow-evento` en `app/capabilities/web-de-apple.json`; en Linux, `linux/lib/mensajes.js`), sin acceso a archivos ni comandos.
+- **La web de Apple es contenido remoto.** Solo puede enviar los mensajes del contrato, y solo desde `https://music.apple.com` (en Windows, `app/capabilities/web-de-apple.json`, que también le deja abrir la ventana de temas y avisar de que un tema no encaja; en Linux, `linux/lib/mensajes.js`), sin acceso a archivos ni comandos.
 - **Rust valida el mensaje.** Descarta lo que no entiende, y los enlaces fuera de dominios de Apple se abren en el navegador del sistema, solo si son `http` o `https`.
 - **Permisos en Linux:** a los dominios de Apple solo se les concede el DRM, la pantalla completa y copiar al portapapeles.
 - **El minirreproductor** solo trae de internet las portadas de `mzstatic.com` (política de contenido de su página). La letra, copiar el enlace y el temporizador los hace el proceso principal; la ventana solo los pide.
@@ -297,7 +315,7 @@ Lo que no hace: extraer audio, saltarse el DRM ni apropiarse del token de la web
 <div align="center">
 
 <sub>
-Documentación: <a href="docs/adr/0001-reproduccion.md">ADR-0001</a> · <a href="docs/adr/0002-arquitectura.md">ADR-0002</a> · <a href="docs/adr/0003-linux.md">ADR-0003</a> · <a href="docs/adr/0004-minirreproductor.md">ADR-0004</a> · <a href="docs/adr/0005-letra.md">ADR-0005</a> · <a href="docs/rapidez.md">Rapidez</a> · <a href="docs/pendientes.md">Pendientes</a><br />
+Documentación: <a href="docs/adr/0001-reproduccion.md">ADR-0001</a> · <a href="docs/adr/0002-arquitectura.md">ADR-0002</a> · <a href="docs/adr/0003-linux.md">ADR-0003</a> · <a href="docs/adr/0004-minirreproductor.md">ADR-0004</a> · <a href="docs/adr/0005-letra.md">ADR-0005</a> · <a href="docs/adr/0006-temas.md">ADR-0006</a> · <a href="docs/rapidez.md">Rapidez</a> · <a href="docs/pendientes.md">Pendientes</a><br />
 Proyecto personal de <a href="https://github.com/AndresAp01">AndresAp01</a> · Sin afiliación con Apple Inc.
 </sub>
 

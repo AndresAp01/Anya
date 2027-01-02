@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Temas de Anya</title>
+<link rel="stylesheet" href="temas.css">
+<script src="temas.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>Temas</h1>
+  <kbd>Ctrl+Shift+T</kbd>
+</header>
+<p id="incompatible" role="alert" hidden>Apple cambió su web y los temas no encajan con ella. Anya muestra la original hasta que se corrija. La música sigue funcionando.</p>
+<div role="tablist" aria-label="Qué hacer">
+  <button role="tab" id="t-elegir" aria-controls="elegir">Elegir</button>
+  <button role="tab" id="t-editar" aria-controls="editar">Personalizar</button>
+  <button role="tab" id="t-ia" aria-controls="ia">Crear con IA</button>
+</div>
+
+<main>
+  <section role="tabpanel" id="elegir" aria-labelledby="t-elegir">
+    <div id="tarjetas"></div>
+    <ul id="descartados"></ul>
+    <button id="carpeta" class="discreto">Abrir la carpeta de temas</button>
+  </section>
+
+  <section role="tabpanel" id="editar" aria-labelledby="t-editar" hidden>
+    <p class="nota">Partes de <span id="base"></span>. Eliges tres colores y Anya calcula los demás.</p>
+    <label class="color"><input type="color" id="fondo"><span>Fondo</span><output></output></label>
+    <label class="color"><input type="color" id="texto"><span>Texto</span><output></output></label>
+    <label class="color"><input type="color" id="acento"><span>Acento</span><output></output></label>
+    <p id="ajuste" class="nota" role="status"></p>
+    <label class="campo">Nombre<input type="text" id="nombre" maxlength="40"></label>
+    <button id="guardar" class="principal">Guardar tema</button>
+  </section>
+
+  <section role="tabpanel" id="ia" aria-labelledby="t-ia" hidden>
+    <label class="campo">1. Describe tu tema<input type="text" id="idea" maxlength="200" placeholder="Una tarde de lluvia con luces de neón"></label>
+    <label class="campo">2. Lleva esto a la IA que uses<textarea id="instrucciones" rows="7" readonly></textarea></label>
+    <button id="copiar">Copiar</button>
+    <label class="campo">3. Pega aquí la respuesta<textarea id="respuesta" rows="6"></textarea></label>
+    <button id="importar" class="principal">Usar este tema</button>
+    <p class="nota">Un agente de IA en tu PC también puede guardar el archivo en la carpeta de temas. Allí encuentra las instrucciones.</p>
+  </section>
+</main>
+<p id="mensaje" role="status"></p>
+</body>
+</html>
