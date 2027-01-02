@@ -1,6 +1,6 @@
 # ADR-0004: Minirreproductor
 
-**Estado:** Propuesto
+**Estado:** Aceptado (2027-01-02)
 **Fecha:** 2027-01-02
 **Parte de:** [ADR-0002](0002-arquitectura.md), que ya preveía una ventana propia, y [ADR-0003](0003-linux.md).
 
