@@ -11,3 +11,8 @@
 /linux/node_modules
 /linux/nativo/target
 /linux/nucleo.node
+
+# Nunca deben acabar en el repositorio
+.env*
+/.superpowers
+/dist
