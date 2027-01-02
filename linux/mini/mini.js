@@ -143,13 +143,35 @@ window.anya.alLetra(({ tipo, lineas }) => {
   latir();
 });
 
-const alternarLetra = () => {
-  const abierta = document.body.classList.toggle("con-letra");
-  $("ver-letra").setAttribute("aria-pressed", abierta);
-  window.anya.verLetra(abierta);
+// La letra y la cola ocupan el mismo sitio: solo una a la vez. `null` vuelve a la portada.
+const verPanel = (panel) => {
+  const letraAbierta = document.body.classList.contains("con-letra");
+  document.body.classList.toggle("con-panel", !!panel);
+  document.body.classList.toggle("con-letra", panel === "letra");
+  document.body.classList.toggle("con-cola", panel === "cola");
+  $("ver-letra").setAttribute("aria-pressed", panel === "letra");
+  $("ver-cola").setAttribute("aria-pressed", panel === "cola");
+  if (letraAbierta !== (panel === "letra")) window.anya.verLetra(panel === "letra");
   latir();
 };
-$("ver-letra").onclick = alternarLetra;
+const alternarPanel = (panel) => verPanel(document.body.classList.contains(`con-${panel}`) ? null : panel);
+$("ver-letra").onclick = () => alternarPanel("letra");
+$("ver-cola").onclick = () => alternarPanel("cola");
+
+let colaPintada;
+const pintarCola = (cola) => {
+  const clave = JSON.stringify(cola);
+  if (clave === colaPintada) return;
+  colaPintada = clave;
+  $("siguientes").replaceChildren(...(cola.length ? cola.map(({ indice, titulo, artista }) => {
+    const boton = document.createElement("button");
+    boton.append(elemento("span", titulo), elemento("span", artista));
+    boton.onclick = () => window.anya.ordenar("ir_a_cola", { indice });
+    const fila = document.createElement("li");
+    fila.append(boton);
+    return fila;
+  }) : [elemento("p", "No hay más canciones en la cola")]));
+};
 // Un clic no deja el foco en el botón: si no, `Espacio` lo volvería a pulsar en vez de pausar. Con
 // `Tab` se sigue llegando a todos.
 document.addEventListener("mousedown", (e) => e.target.closest("button") && e.preventDefault());
@@ -179,7 +201,7 @@ const pintarVolumen = (nivel) => {
   $("aviso-volumen").querySelector("b").textContent = `${Math.round(nivel * 100)} %`;
 };
 document.addEventListener("wheel", (e) => {
-  if (!e.deltaY || e.target.closest("#letra")) return;
+  if (!e.deltaY || e.target.closest("#letra, #cola")) return;
   moverVolumen(e.deltaY < 0 ? 1 : -1);
 });
 
@@ -230,6 +252,8 @@ window.anya.alEstado((estado) => {
     $("textos").classList.add("cambia");
   }
   ponerPortada(v.portada);
+  pintarCola(v.cola);
+  $("compartir").disabled = !v.compartible;
   volumen = v.volumen;
   if (volumen !== null && pedido === null) pintarVolumen(volumen);
   $("aleatorio").setAttribute("aria-pressed", v.aleatorio);
@@ -265,7 +289,9 @@ for (const id of ["anterior", "siguiente"]) {
 }
 document.addEventListener("keydown", (e) => {
   if (e.code === "KeyL" && !e.ctrlKey) {
-    if (!e.repeat) alternarLetra();
+    if (!e.repeat) alternarPanel("letra");
+  } else if (e.code === "KeyC" && !e.ctrlKey) {
+    if (!e.repeat) alternarPanel("cola");
   } else if (e.code === "KeyM" && !e.ctrlKey) {
     if (!e.repeat) alternarExtras();
   } else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && e.target.type !== "range") {

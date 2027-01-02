@@ -196,19 +196,26 @@ button:disabled { opacity: .35; box-shadow: none !important; }
 /* Vista de letra: la portada se recoge y los versos ocupan su sitio. */
 #marco { transition: transform .5s var(--rebote), box-shadow .7s var(--suave), height .5s var(--suave), width .5s var(--suave), opacity .3s; }
 #textos { transition: margin-top .5s var(--suave); }
-.con-letra #marco { height: 0; opacity: 0; pointer-events: none; animation: none; }
-.con-letra main { padding-top: 12px; }
-.con-letra #textos { margin-top: 0; padding: 0 30px; }
-.con-letra #titulo { font-size: 15px; line-height: 20px; }
-.con-letra #artista { font-size: 12px; line-height: 17px; }
-.con-letra #album { display: none; }
+.con-panel #marco { height: 0; opacity: 0; pointer-events: none; animation: none; }
+.con-panel main { padding-top: 12px; }
+.con-panel #textos { margin-top: 0; padding: 0 30px; }
+.con-panel #titulo { font-size: 15px; line-height: 20px; }
+.con-panel #artista { font-size: 12px; line-height: 17px; }
+.con-panel #album { display: none; }
 
-#letra { display: none; }
-.con-letra #letra {
+#letra, #cola { display: none; }
+.con-letra #letra, .con-cola #cola {
   display: block; flex: 1; min-height: 0; width: 100%; margin: 8px 0; overflow-y: auto; scrollbar-width: none;
   -webkit-app-region: no-drag; animation: entrar .5s var(--suave) both;
   mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
 }
+#cola h2 { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .5; padding: 14px 0 6px; }
+#siguientes { list-style: none; display: flex; flex-direction: column; gap: 2px; padding-bottom: 24px; }
+#siguientes button { display: block; width: 100%; padding: 6px 12px; border-radius: 10px; text-align: left; transition: background-color .2s; }
+#siguientes button:hover { background: color-mix(in srgb, var(--texto) 10%, transparent); }
+#siguientes span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; font-weight: 600; line-height: 18px; }
+#siguientes span + span { font-size: 11px; font-weight: 500; opacity: .6; }
+#siguientes p { font-size: 13px; opacity: .6; padding-top: 14px; }
 #versos { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 150px 0; }
 #versos > * {
   display: block; width: 100%; padding: 2px 10px; font-size: 16px; font-weight: 600; line-height: 22px;
@@ -247,9 +254,9 @@ button:disabled { opacity: .35; box-shadow: none !important; }
 #repetir .uno { display: none; }
 #repetir[data-modo="una"] .uno { display: block; }
 .con-extras #marco { width: 176px; height: 176px; }
-.con-extras.con-letra #marco { width: 252px; height: 0; }
+.con-extras.con-panel #marco { width: 252px; height: 0; }
 .con-extras #textos { margin-top: 14px; }
-.con-extras.con-letra #textos { margin-top: 0; }
+.con-extras.con-panel #textos { margin-top: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
