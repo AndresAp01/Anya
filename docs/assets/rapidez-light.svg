@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" width="900" height="300" role="img" aria-label="Gráfica de rapidez al poner canciones: la primera canción baja de 2.3 s a 1.1 s y la siguiente de 0.55 s a 0.35 s">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f1f4f9"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fa2d48"/>
+      <stop offset="1" stop-color="#ff6b57"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="900" height="300" rx="18" fill="url(#bg)"/>
+
+  <text x="40" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="16" font-weight="700" fill="#0d1117">Rapidez al poner canciones</text>
+  <text x="40" y="66" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="12.5" fill="#57606a">Mediana de 5 arranques · Windows 11 · 150 Mb · docs/rapidez.md</text>
+
+  <!-- Primera canción -->
+  <text x="40" y="112" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13.5" font-weight="600" fill="#24292f">Primera canción tras abrir Anya</text>
+  <rect x="40" y="126" width="560" height="22" rx="6" fill="#d0d7de"/>
+  <text x="52" y="142" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="12" font-weight="600" fill="#24292f">Antes</text>
+  <text x="612" y="142" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="12.5" font-weight="600" fill="#57606a">2.3 s</text>
+
+  <rect x="40" y="156" width="268" height="22" rx="6" fill="url(#accent)"/>
+  <text x="52" y="172" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="12" font-weight="600" fill="#ffffff">Ahora</text>
+  <text x="320" y="172" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="12.5" font-weight="700" fill="#0d1117">1.1 s</text>
+
+  <!-- Siguiente canción -->
+  <text x="40" y="222" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13.5" font-weight="600" fill="#24292f">Siguiente canción</text>
+  <rect x="40" y="236" width="134" height="22" rx="6" fill="#d0d7de"/>
+  <text x="52" y="252" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="12" font-weight="600" fill="#24292f">Antes</text>
+  <text x="186" y="252" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="12.5" font-weight="600" fill="#57606a">0.55 s</text>
+
+  <rect x="40" y="266" width="85" height="22" rx="6" fill="url(#accent)"/>
+  <text x="52" y="282" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="12" font-weight="600" fill="#ffffff">Ahora</text>
+  <text x="137" y="282" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="12.5" font-weight="700" fill="#0d1117">0.35 s</text>
+</svg>
