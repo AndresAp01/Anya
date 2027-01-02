@@ -53,7 +53,7 @@ const crearMini = (reproductor, ordenar) => {
   const abrir = () => {
     ventana = new BrowserWindow({
       width: 360,
-      height: 130,
+      height: 540,
       useContentSize: true,
       frame: false,
       resizable: false,
