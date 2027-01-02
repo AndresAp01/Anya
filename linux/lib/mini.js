@@ -6,6 +6,7 @@ const { execFile } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 
+const { crearTemporizador } = require("./dormir");
 const { crearBuscador, crearSeguidor } = require("./letra");
 const { copiarEnlace } = require("./navegacion");
 const { leerColores } = require("./tema");
@@ -52,9 +53,14 @@ const crearMini = (reproductor, ordenar) => {
   let letra; // el seguidor de la ventana abierta
 
   const enviar = (canal, datos) => ventana?.webContents.send(canal, datos);
+  const temporizador = crearTemporizador(() => {
+    const admitida = reproductor.orden(JSON.stringify({ tipo: "pausar" }));
+    if (admitida) ordenar(admitida);
+  }, (datos) => enviar("dormir", datos));
   const actualizar = () => {
-    if (!ventana) return;
     const estado = JSON.parse(reproductor.estado());
+    temporizador.estado(estado);
+    if (!ventana) return;
     enviar("estado", estado);
     letra.pista(estado.pista);
   };
@@ -82,12 +88,14 @@ const crearMini = (reproductor, ordenar) => {
 
     web.ipc.on("listo", () => {
       enviar("colores", colores());
+      enviar("dormir", temporizador.actual());
       actualizar();
     });
     web.ipc.on("ver-letra", (_, abierta) => letra.abrir(abierta === true));
     web.ipc.on("compartir", () => {
       if (copiarEnlace(JSON.parse(reproductor.estado()), clipboard)) enviar("copiado");
     });
+    web.ipc.on("dormir", (_, modo) => temporizador.poner(modo));
     web.ipc.on("orden", (_, orden) => {
       const admitida = reproductor.orden(JSON.stringify(orden));
       if (admitida) ordenar(admitida);

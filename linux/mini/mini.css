@@ -253,6 +253,12 @@ button:disabled { opacity: .35; box-shadow: none !important; }
 .extra[aria-pressed="true"] { color: var(--acento); background: color-mix(in srgb, var(--acento) 16%, transparent); }
 #repetir .uno { display: none; }
 #repetir[data-modo="una"] .uno { display: block; }
+#quedan { position: absolute; right: 1px; bottom: 0; font-size: 9px; font-weight: 700; }
+#dormir-opciones { display: flex; justify-content: center; gap: 4px; padding: 0 0 6px; }
+#dormir-opciones[hidden] { display: none; }
+#dormir-opciones button { padding: 4px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; background: color-mix(in srgb, var(--texto) 10%, transparent); }
+#dormir-opciones button:hover { background: color-mix(in srgb, var(--texto) 20%, transparent); }
+#dormir-opciones button[aria-pressed="true"] { background: var(--acento); color: var(--sobre-acento); }
 .con-extras #marco { width: 176px; height: 176px; }
 .con-extras.con-panel #marco { width: 252px; height: 0; }
 .con-extras #textos { margin-top: 14px; }

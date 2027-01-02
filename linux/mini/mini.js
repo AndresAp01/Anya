@@ -232,6 +232,32 @@ window.anya.alCopiar(() => {
   quitarNota = setTimeout(() => $("nota").classList.remove("visible"), 1600);
 });
 
+// Temporizador para apagar la música.
+let dormir = { modo: null, hasta: null };
+const pintarDormir = () => {
+  $("temporizador").setAttribute("aria-pressed", dormir.modo !== null);
+  const minutos = dormir.hasta ? Math.max(1, Math.ceil((dormir.hasta - Date.now()) / 60000)) : null;
+  $("quedan").textContent = minutos ?? "";
+  $("temporizador").title = minutos ? `Se apaga en ${minutos} min` : dormir.modo ? "Se apaga al terminar esta canción" : "Temporizador (T)";
+  for (const opcion of $("dormir-opciones").children) {
+    opcion.setAttribute("aria-pressed", String(dormir.modo ?? "") === opcion.dataset.modo);
+  }
+};
+const alternarDormir = () => {
+  $("dormir-opciones").hidden = !$("dormir-opciones").hidden;
+  $("temporizador").setAttribute("aria-expanded", !$("dormir-opciones").hidden);
+};
+$("temporizador").onclick = alternarDormir;
+for (const opcion of $("dormir-opciones").children) {
+  const { modo } = opcion.dataset;
+  opcion.onclick = () => {
+    window.anya.dormir(modo === "" ? null : Number(modo) || modo);
+    alternarDormir();
+  };
+}
+window.anya.alDormir((datos) => { dormir = datos; pintarDormir(); });
+setInterval(pintarDormir, 15000);
+
 window.anya.alEstado((estado) => {
   const v = window.vista(estado);
   document.body.classList.toggle("vacio", !v.activa);
@@ -292,6 +318,11 @@ document.addEventListener("keydown", (e) => {
     if (!e.repeat) alternarPanel("letra");
   } else if (e.code === "KeyC" && !e.ctrlKey) {
     if (!e.repeat) alternarPanel("cola");
+  } else if (e.code === "KeyT" && !e.ctrlKey) {
+    if (!e.repeat) {
+      if (!document.body.classList.contains("con-extras")) alternarExtras();
+      alternarDormir();
+    }
   } else if (e.code === "KeyM" && !e.ctrlKey) {
     if (!e.repeat) alternarExtras();
   } else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && e.target.type !== "range") {
