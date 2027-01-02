@@ -104,7 +104,7 @@ main {
 #aviso-volumen svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #aviso-volumen .nivel { width: 96px; height: 4px; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--texto) 20%, transparent); }
 #aviso-volumen i { display: block; height: 100%; background: var(--acento); transform-origin: left; transform: scaleX(var(--nivel, 0)); transition: transform .15s; }
-#aviso-volumen b { width: 38px; text-align: right; font-weight: 600; }
+#aviso-volumen b { width: 44px; flex: none; text-align: right; font-weight: 600; white-space: nowrap; }
 
 #nota {
   position: absolute; left: 50%; top: 44px; translate: -50% -6px; z-index: 3; opacity: 0; pointer-events: none;

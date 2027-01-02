@@ -27,6 +27,15 @@ const colores = () => {
   }
 };
 
+// Omarchy pone barra de título (`hyprbars`) a toda ventana flotante. Esta regla la quita solo al
+// minirreproductor. Se envía cada vez porque recargar la configuración la borra; con el mismo
+// nombre no se acumula.
+const quitarBarra = () => {
+  if (!process.env.HYPRLAND_INSTANCE_SIGNATURE) return;
+  execFile("hyprctl", ["eval", `hl.window_rule({ name = "anya-mini-sin-barra", match = { title = "^${TITULO}$" }, ["hyprbars:no_bar"] = true })`],
+    () => {}); // sin el complemento de las barras la regla no existe y no hay nada que quitar
+};
+
 // En Wayland una aplicación no puede pedir quedarse encima; Hyprland sí sabe fijar una ventana.
 // Se elige por título porque la principal comparte proceso.
 const fijar = () => {
@@ -77,6 +86,7 @@ const crearMini = (reproductor, ordenar) => {
   };
 
   const abrir = () => {
+    quitarBarra();
     ventana = new BrowserWindow({
       ...tamano(),
       useContentSize: true,
