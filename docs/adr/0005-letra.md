@@ -24,3 +24,5 @@ Ver la letra de lo que suena, sincronizada, en el minirreproductor, sin que las 
 - La consulta la hace el proceso principal, aparte del reproductor: el audio no la espera. Caduca a los 8 s.
 - Lo encontrado se guarda en memoria hasta salir. No se guarda en disco.
 - Si no hay coincidencia exacta, se busca por título y artista y se elige una con duración parecida (±3 s).
+
+**Consumo:** con la línea ondeando, cerca del 14 % de un núcleo (medido a 200 Hz con una maqueta). Las letras se mueven como capas ya dibujadas; cambiándoles además el color subía al 33 %.
