@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480" role="img" aria-label="Speed chart for starting songs: the first song drops from 2.3 s to 1.1 s and the next one from 0.55 s to 0.35 s on Windows. On Linux, blocking while scrolling the home page drops from 4.7 s to 1.7 s if it was scrolled beforehand, though not always">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f8f1e9"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c4622c"/>
+      <stop offset="1" stop-color="#a34a28"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="900" height="480" rx="18" fill="url(#bg)"/>
+
+  <text x="40" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="16" font-weight="700" fill="#0d1117">Windows: how fast songs start</text>
+  <text x="40" y="66" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="12.5" fill="#57606a">2026-12-30 · Median of 5 launches · Windows 11 · 150 Mb</text>
+
+  <!-- Primera canción -->
+  <text x="40" y="112" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13.5" font-weight="600" fill="#24292f">First song after opening Anya</text>
+  <rect x="40" y="126" width="560" height="22" rx="6" fill="#e5dbd1"/>
+  <text x="52" y="142" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="12" font-weight="600" fill="#24292f">Before</text>
+  <text x="612" y="142" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="12.5" font-weight="600" fill="#57606a">2.3 s</text>
+
+  <rect x="40" y="156" width="268" height="22" rx="6" fill="url(#accent)"/>
+  <text x="52" y="172" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="12" font-weight="600" fill="#ffffff">Now</text>
+  <text x="320" y="172" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="12.5" font-weight="700" fill="#0d1117">1.1 s</text>
+
+  <!-- Siguiente canción -->
+  <text x="40" y="222" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13.5" font-weight="600" fill="#24292f">Next song</text>
+  <rect x="40" y="236" width="134" height="22" rx="6" fill="#e5dbd1"/>
+  <text x="52" y="252" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="12" font-weight="600" fill="#24292f">Before</text>
+  <text x="186" y="252" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="12.5" font-weight="600" fill="#57606a">0.55 s</text>
+
+  <rect x="40" y="266" width="85" height="22" rx="6" fill="url(#accent)"/>
+  <text x="52" y="282" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="12" font-weight="600" fill="#ffffff">Now</text>
+  <text x="137" y="282" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="12.5" font-weight="700" fill="#0d1117">0.35 s</text>
+
+  <!-- Linux -->
+  <line x1="40" y1="312" x2="860" y2="312" stroke="#0d1117" stroke-opacity="0.1"/>
+  <text x="40" y="346" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="16" font-weight="700" fill="#0d1117">Linux: time blocked while scrolling</text>
+  <text x="40" y="368" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="12.5" fill="#57606a">2027-01-02 · Home page, signed in · 6 s of scroll · Median of 3 launches · RTX 3060, 200 Hz</text>
+  <rect x="40" y="386" width="560" height="22" rx="6" fill="#e5dbd1"/>
+  <text x="52" y="402" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="12" font-weight="600" fill="#24292f">Not pre-scrolled</text>
+  <text x="612" y="402" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="12.5" font-weight="600" fill="#57606a">4.7 s (4.6 to 5.5)</text>
+  <rect x="40" y="416" width="203" height="22" rx="6" fill="url(#accent)"/>
+  <text x="52" y="432" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="12" font-weight="600" fill="#ffffff">Pre-scrolled</text>
+  <text x="255" y="432" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="12.5" font-weight="700" fill="#0d1117">1.7 s (0.6 to 5.5)</text>
+  <text x="40" y="462" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="12" fill="#57606a">It helps, but not always: one of the three launches did not improve.</text>
+</svg>

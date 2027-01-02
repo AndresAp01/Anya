@@ -6,6 +6,8 @@
 
 # Anya
 
+Español · [English](README.en.md)
+
 **Apple Music en una ventana propia, para Windows 11 y Linux, con el mismo núcleo en Rust.**
 
 **[Repositorio](https://github.com/AndresAp01/Anya)** &nbsp;·&nbsp; **[Arquitectura](docs/adr/0002-arquitectura.md)** &nbsp;·&nbsp; **[Rapidez](docs/rapidez.md)** &nbsp;·&nbsp; **[Pendientes](docs/pendientes.md)**

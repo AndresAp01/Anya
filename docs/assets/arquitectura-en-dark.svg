@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-label="Anya's architecture: main window with Apple's web app and puente.js, Rust core, miniplayer (on Linux) and integrations; the same contract with Tauri on Windows and Electron on Linux">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#120d0b"/>
+      <stop offset="1" stop-color="#221914"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#e8934a"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#8b949e"/>
+    </marker>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <rect width="900" height="420" rx="18" fill="url(#bg)"/>
+
+  <!-- Ventana principal -->
+  <g filter="url(#shadow)">
+    <rect x="40" y="86" width="280" height="146" rx="14" fill="#1b1411" stroke="#ffffff" stroke-opacity="0.12"/>
+  </g>
+  <text x="60" y="118" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="16" font-weight="700" fill="#f0f6fc">Main window</text>
+  <text x="60" y="144" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13" fill="#8b949e">Apple's web + puente.js</text>
+  <text x="60" y="164" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13" fill="#8b949e">precarga.js speeds up loading</text>
+  <rect x="60" y="184" width="140" height="24" rx="12" fill="#e8934a" fill-opacity="0.14" stroke="#e8934a" stroke-opacity="0.35"/>
+  <text x="130" y="200" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" font-weight="600" fill="#ffc078">WebView2 / Electron</text>
+  <text x="210" y="200" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" fill="#6e7681">Apple only</text>
+
+  <!-- Núcleo -->
+  <g filter="url(#shadow)">
+    <rect x="378" y="86" width="170" height="146" rx="14" fill="#251b15" stroke="#e8934a" stroke-opacity="0.35"/>
+  </g>
+  <text x="398" y="118" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="16" font-weight="700" fill="#f0f6fc">Core</text>
+  <text x="398" y="144" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13" fill="#8b949e">state, rules</text>
+  <text x="398" y="164" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13" fill="#8b949e">and contract</text>
+  <text x="398" y="198" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" fill="#6e7681">Rust · no Tauri</text>
+  <text x="398" y="214" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" fill="#6e7681">or Apple web</text>
+
+  <!-- Minirreproductor -->
+  <g filter="url(#shadow)">
+    <rect x="620" y="52" width="240" height="94" rx="14" fill="#1b1411" stroke="#ffffff" stroke-opacity="0.12"/>
+  </g>
+  <text x="640" y="82" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="16" font-weight="700" fill="#f0f6fc">Miniplayer</text>
+  <text x="640" y="106" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13" fill="#8b949e">HTML/JS · LRCLIB lyrics</text>
+  <rect x="640" y="116" width="108" height="20" rx="10" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.1"/>
+  <text x="694" y="130" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11" font-weight="600" fill="#8b949e">done on Linux</text>
+
+  <!-- Integraciones -->
+  <g filter="url(#shadow)">
+    <rect x="620" y="182" width="240" height="150" rx="14" fill="#1b1411" stroke="#ffffff" stroke-opacity="0.12"/>
+  </g>
+  <text x="640" y="212" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="16" font-weight="700" fill="#f0f6fc">Integrations</text>
+  <text x="640" y="238" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13" fill="#8b949e">tray: done on Linux</text>
+  <text x="640" y="258" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13" fill="#8b949e">keys: bar on Linux · no alerts</text>
+  <text x="640" y="278" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13" fill="#8b949e">Discord · Last.fm: later</text>
+  <text x="640" y="306" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" fill="#6e7681">stages 3 and 4</text>
+
+  <!-- Flechas -->
+  <line x1="320" y1="132" x2="370" y2="132" stroke="#e8934a" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="349" y="123" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11" font-weight="600" fill="#ffc078">Event</text>
+
+  <line x1="378" y1="176" x2="328" y2="176" stroke="#8b949e" stroke-width="2" marker-end="url(#arrow-muted)"/>
+  <text x="349" y="197" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11" font-weight="600" fill="#8b949e">Order</text>
+
+  <line x1="612" y1="112" x2="556" y2="112" marker-start="url(#arrow-muted)" stroke="#8b949e" stroke-width="2" marker-end="url(#arrow-muted)"/>
+  <text x="588" y="102" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11" font-weight="600" fill="#8b949e">state</text>
+  <text x="588" y="129" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11" font-weight="600" fill="#8b949e">orders</text>
+
+  <path d="M548 204 H578 V232 H612" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#arrow-muted)"/>
+  <text x="584" y="196" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11" font-weight="600" fill="#8b949e">changes</text>
+
+  <!-- Nota inferior -->
+  <text x="450" y="380" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13.5" font-weight="600" fill="#c9d1d9">Event / Order contract: the same with Tauri on Windows and Electron on Linux.</text>
+  <text x="450" y="402" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" fill="#6e7681">docs/adr/0002 · 0003 · 0004 · 0005</text>
+</svg>
