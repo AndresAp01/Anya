@@ -5,6 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const { Reproductor } = require("./nucleo.node");
+const { estaActivo, activar, desactivar } = require("./lib/arranque");
 const { crearCiclo } = require("./lib/ciclo");
 const { crearReceptor } = require("./lib/mensajes");
 const { esDeApple, puedeAbrirFuera, esFalloDeRed, permisoConcedido } = require("./lib/navegacion");
@@ -83,11 +84,21 @@ function crearVentana({ oculta = false } = {}) {
   return ventana;
 }
 
+const CARPETA_DE_ARRANQUE = path.join(app.getPath("appData"), "autostart");
+
 function crearBandeja() {
   bandeja = new Tray(path.join(__dirname, "icono.png"));
   bandeja.setToolTip("Anya");
   bandeja.setContextMenu(Menu.buildFromTemplate([
     { label: "Abrir Anya", click: () => ciclo.mostrar() },
+    {
+      label: "Abrir al iniciar sesión",
+      type: "checkbox",
+      checked: estaActivo(CARPETA_DE_ARRANQUE),
+      click: ({ checked }) => checked
+        ? activar(CARPETA_DE_ARRANQUE, `"${process.execPath}" "${__dirname}"`)
+        : desactivar(CARPETA_DE_ARRANQUE),
+    },
     { label: "Salir", click: () => ciclo.salir() },
   ]));
   bandeja.on("click", () => ciclo.mostrar());
@@ -105,7 +116,7 @@ function iniciar() {
     } catch (e) {
       console.error("No se pudo preparar el DRM; no sonarán las canciones completas:", e);
     }
-    crearVentana();
+    crearVentana({ oculta: process.argv.includes("--oculta") });
     crearBandeja();
   });
   app.on("before-quit", () => ciclo?.prepararSalida());
@@ -114,6 +125,8 @@ function iniciar() {
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on("second-instance", () => ciclo?.mostrar());
+  app.on("second-instance", (_, argumentos) => {
+    if (!argumentos.includes("--oculta")) ciclo?.mostrar();
+  });
   iniciar();
 }
