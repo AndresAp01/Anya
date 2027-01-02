@@ -92,7 +92,7 @@ function crearVentana({ oculta = false } = {}) {
     if (esFalloDeRed(codigo, esMarcoPrincipal)) ventana.loadFile(path.join(__dirname, "sin-red.html"));
   });
   web.on("before-input-event", (e, tecla) => {
-    if (tecla.type !== "keyDown" || !tecla.control) return;
+    if (tecla.type !== "keyDown" || tecla.isAutoRepeat || !tecla.control) return;
     const atajo = { q: () => ciclo.salir(), m: () => mini.alternar() }[tecla.key.toLowerCase()];
     if (atajo) {
       e.preventDefault();

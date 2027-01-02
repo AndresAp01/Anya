@@ -25,6 +25,25 @@
     return horas ? `${horas}:${dos(minutos)}:${dos(s % 60)}` : `${minutos}:${dos(s % 60)}`;
   };
 
-  if (typeof module === "object") module.exports = { vista, reloj };
-  else Object.assign(window, { vista, reloj });
+  // Arrastre de la barra. Chromium no avisa de un cambio si se suelta donde estaba, así que
+  // soltar y cambiar van por separado; y el salto solo vale para la canción donde empezó.
+  const crearArrastre = (saltar) => {
+    let activo = false;
+    let origen;
+    return {
+      get activo() { return activo; },
+      mover(cancion) {
+        if (!activo) origen = cancion;
+        activo = true;
+      },
+      soltar() { activo = false; },
+      cambiar(segundos, cancion) {
+        activo = false;
+        if (cancion === origen) saltar(segundos);
+      },
+    };
+  };
+
+  if (typeof module === "object") module.exports = { vista, reloj, crearArrastre };
+  else Object.assign(window, { vista, reloj, crearArrastre });
 })();

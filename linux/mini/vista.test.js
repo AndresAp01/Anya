@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { vista, reloj } = require("./vista");
+const { vista, reloj, crearArrastre } = require("./vista");
 
 const PISTA = { titulo: "Uno", artista: "Artista", album: "A", portada: "https://is1-ssl.mzstatic.com/x/{w}x{h}bb.{f}", duracion: 200 };
 const ESTADO = { sesion_iniciada: true, pista: PISTA, estado: "sonando", posicion: 72, volumen: 1, error: null };
@@ -34,4 +34,38 @@ test("escribe el tiempo como un reloj", () => {
   assert.equal(reloj(0), "0:00");
   assert.equal(reloj(72.9), "1:12");
   assert.equal(reloj(3725), "1:02:05");
+});
+
+function montarArrastre() {
+  const saltos = [];
+  return { saltos, arrastre: crearArrastre((s) => saltos.push(s)) };
+}
+
+test("soltar la barra donde estaba no la deja congelada", () => {
+  const { saltos, arrastre } = montarArrastre();
+  arrastre.mover("Uno");
+  assert.equal(arrastre.activo, true);
+  arrastre.soltar(); // sin evento de cambio
+  assert.equal(arrastre.activo, false);
+  assert.deepEqual(saltos, []);
+});
+
+test("salta aunque el cambio llegue después de soltar", () => {
+  const { saltos, arrastre } = montarArrastre();
+  arrastre.mover("Uno");
+  arrastre.soltar();
+  arrastre.cambiar(60, "Uno");
+  assert.deepEqual(saltos, [60]);
+});
+
+test("si cambia la canción a medio arrastre, no salta en la nueva", () => {
+  const { saltos, arrastre } = montarArrastre();
+  arrastre.mover("Uno");
+  arrastre.mover("Dos");
+  arrastre.cambiar(100, "Dos");
+  assert.deepEqual(saltos, []);
+  assert.equal(arrastre.activo, false);
+  arrastre.mover("Dos"); // el siguiente arrastre ya vale
+  arrastre.cambiar(30, "Dos");
+  assert.deepEqual(saltos, [30]);
 });

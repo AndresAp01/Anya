@@ -26,7 +26,7 @@ const colores = () => {
 // Se elige por título porque la principal comparte proceso.
 const fijar = () => {
   if (!process.env.HYPRLAND_INSTANCE_SIGNATURE) return;
-  execFile("hyprctl", ["dispatch", `hl.dsp.window.pin({ window = "title:^(${TITULO})$" })`],
+  execFile("hyprctl", ["dispatch", `hl.dsp.window.pin({ action = "enable", window = "title:^(${TITULO})$" })`],
     (error) => error && console.error("No se pudo fijar el minirreproductor:", error.message));
 };
 
@@ -67,6 +67,7 @@ const crearMini = (reproductor, ordenar) => {
       webPreferences: { preload: path.join(CARPETA, "preload.js"), sandbox: true, contextIsolation: true },
     });
     const web = ventana.webContents;
+    let pendienteDeFijar;
     ventana.on("page-title-updated", (e) => e.preventDefault());
 
     web.ipc.on("listo", () => {
@@ -78,7 +79,7 @@ const crearMini = (reproductor, ordenar) => {
       if (admitida) ordenar(admitida);
     });
     web.on("before-input-event", (e, tecla) => {
-      if (tecla.type !== "keyDown") return;
+      if (tecla.type !== "keyDown" || tecla.isAutoRepeat) return;
       const letra = tecla.key.toLowerCase();
       if (letra === "escape" || (tecla.control && letra === "m")) {
         e.preventDefault();
@@ -92,11 +93,12 @@ const crearMini = (reproductor, ordenar) => {
     const dejarDeVigilar = vigilarTema(() => enviar("colores", colores()));
     ventana.on("closed", () => {
       dejarDeVigilar();
+      clearTimeout(pendienteDeFijar);
       ventana = undefined;
     });
     ventana.once("ready-to-show", () => {
       ventana.show();
-      setTimeout(fijar, 300); // Hyprland tarda un instante en tener la ventana
+      pendienteDeFijar = setTimeout(fijar, 300); // Hyprland tarda un instante en tener la ventana
     });
     ventana.loadFile(path.join(CARPETA, "index.html"));
   };

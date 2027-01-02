@@ -101,7 +101,7 @@ enum Evento {
     Error { codigo: String },
 }
 
-enum Orden { Reproducir, Pausar, Siguiente, Anterior, IrA { segundos: f64 }, Volumen(f32) }
+enum Orden { Reproducir, Pausar, Siguiente, Anterior, IrA { segundos: f64 } }
 ```
 
 Decisiones técnicas (detalle en [ADR-0002](docs/adr/0002-arquitectura.md)):
@@ -109,7 +109,7 @@ Decisiones técnicas (detalle en [ADR-0002](docs/adr/0002-arquitectura.md)):
 - **Tauri 2 en lugar de solo `wry`.** Es la misma base y añade bandeja, instalador, actualizaciones y permisos.
 - **Dos ventanas, no dos webs en una.** El minirreproductor va en ventana aparte para no depender de la opción `unstable` de Tauri.
 - **Eventos en lugar de sondeo.** `puente.js` se suscribe al reproductor en vez de preguntar cada segundo.
-- **TypeScript sin framework** para el minirreproductor, que es una sola pantalla.
+- **Minirreproductor en HTML y JavaScript**, sin framework ni paso de compilación ([ADR-0004](docs/adr/0004-minirreproductor.md)).
 
 </details>
 

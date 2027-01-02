@@ -4,7 +4,8 @@ const PLAY = "M8 5v14l11-7z";
 const PAUSA = "M7 5h4v14H7zM13 5h4v14h-4z";
 
 let sonando = false;
-let arrastrando = false;
+let cancion = "";
+const arrastre = window.crearArrastre((segundos) => window.anya.ordenar("ir_a", { segundos }));
 
 window.anya.alColores((colores) => {
   for (const [nombre, color] of Object.entries(colores)) {
@@ -15,6 +16,7 @@ window.anya.alColores((colores) => {
 window.anya.alEstado((estado) => {
   const v = window.vista(estado);
   sonando = v.sonando;
+  cancion = JSON.stringify([v.titulo, v.artista, v.duracion]);
   $("titulo").textContent = $("titulo").title = v.titulo;
   $("artista").textContent = v.artista;
   if (v.portada && $("portada").src !== v.portada) $("portada").src = v.portada;
@@ -27,7 +29,7 @@ window.anya.alEstado((estado) => {
   $("duracion").textContent = window.reloj(v.duracion);
   $("barra").max = v.duracion;
   // Mientras se arrastra, los segundos que llegan no mueven la barra.
-  if (!arrastrando) {
+  if (!arrastre.activo) {
     $("barra").value = v.posicion;
     $("posicion").textContent = window.reloj(v.posicion);
   }
@@ -37,12 +39,12 @@ $("anterior").onclick = () => window.anya.ordenar("anterior");
 $("siguiente").onclick = () => window.anya.ordenar("siguiente");
 $("alternar").onclick = () => window.anya.ordenar(sonando ? "pausar" : "reproducir");
 $("barra").oninput = () => {
-  arrastrando = true;
+  arrastre.mover(cancion);
   $("posicion").textContent = window.reloj($("barra").valueAsNumber);
 };
-$("barra").onchange = () => {
-  arrastrando = false;
-  window.anya.ordenar("ir_a", { segundos: $("barra").valueAsNumber });
-};
+$("barra").onchange = () => arrastre.cambiar($("barra").valueAsNumber, cancion);
+for (const evento of ["pointerup", "pointercancel", "blur"]) {
+  $("barra").addEventListener(evento, () => arrastre.soltar());
+}
 
 window.anya.listo();
