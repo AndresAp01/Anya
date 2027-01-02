@@ -182,7 +182,7 @@ No siempre ayuda: con sesión, en uno de los tres arranques no mejoró y no sabe
 
 ### Windows
 
-Anya se ejecuta desde el código: no hay instalador todavía, es parte de la etapa 4. En Windows 11 necesitas Rust y una suscripción activa a Apple Music.
+En Windows, Anya se ejecuta desde el código: no hay instalador todavía, es parte de la etapa 4. En Windows 11 necesitas Rust y una suscripción activa a Apple Music.
 
 ```powershell
 cargo +stable-x86_64-pc-windows-gnullvm run
@@ -195,7 +195,19 @@ cargo +stable-x86_64-pc-windows-gnullvm run
 
 ### Linux
 
-Probada en Omarchy (x86_64). Hacen falta Node 22.12 o posterior, Rust y una suscripción activa. Usa Electron de castLabs, que descarga Widevine la primera vez. El diseño está en [ADR-0003](docs/adr/0003-linux.md).
+Probada solo en Omarchy (x86_64). Hace falta una suscripción activa. Usa Electron de castLabs, que descarga Widevine la primera vez. El diseño está en [ADR-0003](docs/adr/0003-linux.md).
+
+**Con el paquete** (sin Node ni Rust): descarga `Anya-<versión>-linux-x86_64.tar.gz` y su `.sha256` desde [Releases](https://github.com/AndresAp01/Anya/releases/latest) y, en esa carpeta:
+
+```bash
+sha256sum -c Anya-*.tar.gz.sha256
+tar -xzf Anya-*-linux-x86_64.tar.gz
+./Anya-*-linux-x86_64/instalar.sh
+```
+
+Se instala en `~/.local/share/anya-app`, sin permisos de administrador; después puedes borrar lo descargado. En sistemas que restringen los espacios de nombres sin privilegios (Ubuntu 23.10 y posteriores), el instalador dice qué dos órdenes faltan; no está probado allí. Para actualizar, repite los pasos con la versión nueva. Para quitarla, borra `~/.local/share/anya-app` y `~/.local/share/applications/anya.desktop` (y `~/.config/anya` para borrar también la sesión).
+
+**Desde el código** hacen falta además Node 22.12 o posterior y Rust:
 
 ```bash
 ./linux/instalar.sh      # compila y añade Anya al lanzador
@@ -266,6 +278,7 @@ Decisiones: [reproducción](docs/adr/0001-reproduccion.md), [arquitectura](docs/
 - **La letra sale de un tercero.** Solo con la letra abierta, Anya envía a [LRCLIB](https://lrclib.net) el título, el artista, el álbum y la duración de la canción (como en cualquier consulta web, ve también tu dirección IP). No se envía nada de la cuenta de Apple. Lo encontrado se guarda en memoria hasta salir, no en disco, y LRCLIB no publica licencia de las letras.
 - **La sesión** vive en el perfil de WebView2 en Windows y en `~/.config/anya` en Linux; al desarrollar, en `.perfil`, que Git ignora. Anya nunca lee ni registra la contraseña ni los tokens.
 - **Sin atajos con el DRM.** No se extrae audio, no se evade la licencia y no se hacen peticiones propias con la sesión del usuario.
+- **Navegador incluido.** El Electron de castLabs suele ir algo por detrás del oficial (la 0.1.0 lleva el 45.5.0), así que sus arreglos de Chromium llegan más tarde.
 - **Riesgo con Apple.** Esto es una lectura de textos públicos, no asesoría legal: los términos de Apple no contemplan con claridad una app que envuelve su web. Está explicado en [ADR-0002](docs/adr/0002-arquitectura.md).
 
 <br />
@@ -282,7 +295,13 @@ Decisiones: [reproducción](docs/adr/0001-reproduccion.md), [arquitectura](docs/
 | 4. **Extras:** Discord, Last.fm, instalador y actualizaciones | Pendiente |
 | 5. **Después:** Linux y la vía C si hay cuenta de desarrollador | **Linux: primera versión hecha** · vía C pendiente |
 
-**Linux:** usa el Electron de castLabs; `nucleo`, `puente.js` y `precarga.js` son los mismos que en Windows. Windows recibe por eso los cambios del núcleo y del puente, además del icono nuevo, pero no tiene minirreproductor y nada de esto se ha probado allí. Límites conocidos: sin ARM64 ni instalador, ocupa memoria en segundo plano, las secciones sin visitar pueden dar tirones la primera vez y, según [Sidra](https://github.com/wimpysworld/sidra/wiki), la web de Apple no ofrece audio sin pérdida en Linux.
+**Linux:** usa el Electron de castLabs; `nucleo`, `puente.js` y `precarga.js` son los mismos que en Windows. Windows recibe por eso los cambios del núcleo y del puente, además del icono nuevo, pero no tiene minirreproductor y nada de esto se ha probado allí. Límites conocidos: sin ARM64, ocupa memoria en segundo plano, las secciones sin visitar pueden dar tirones la primera vez y, según [Sidra](https://github.com/wimpysworld/sidra/wiki), la web de Apple no ofrece audio sin pérdida en Linux.
+
+<br />
+
+## Licencia
+
+[MIT](LICENSE). El paquete lleva el Electron de castLabs y bibliotecas de Rust, con sus licencias en `licencias/`. No incluye Widevine: se descarga de Google al abrir Anya por primera vez.
 
 <br />
 
