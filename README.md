@@ -195,6 +195,7 @@ El lanzador apunta a esta copia del repositorio: si la mueves, vuelve a ejecutar
 
 - Al cerrar la ventana, Anya **sigue en segundo plano** y la música no se corta. Se sale con `Ctrl+Q` o desde su icono en la barra.
 - En ese mismo icono está «Abrir al iniciar sesión», apagado por defecto. Al abrirse así arranca oculta y prepara la página de inicio.
+- La música se controla desde la barra de Omarchy (MPRIS): reproducir, pausar y saltar.
 - La sesión de Apple se guarda en `~/.config/anya`.
 
 #### Minirreproductor
@@ -260,7 +261,7 @@ Decisiones: [reproducción](docs/adr/0001-reproduccion.md), [arquitectura](docs/
 | 2. **Medir la carga** y decidir qué se puede acelerar | **Hecho** ([rapidez.md](docs/rapidez.md)) |
 | 3. **Uso diario:** segundo plano, icono en la barra y arranque con la sesión | **Linux: hecho** · Windows: pendiente |
 | 3. **Uso diario:** minirreproductor | **Linux: hecho** · Windows: pendiente |
-| 3. **Uso diario:** teclas multimedia y notificaciones | Pendiente |
+| 3. **Uso diario:** teclas multimedia y notificaciones | **Linux: control desde la barra** (teclas físicas sin probar) · notificaciones pendientes |
 | 4. **Extras:** Discord, Last.fm, instalador y actualizaciones | Pendiente |
 | 5. **Después:** Linux y la vía C si hay cuenta de desarrollador | **Linux: primera versión hecha** · vía C pendiente |
 
