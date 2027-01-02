@@ -1,0 +1,37 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const { vista, reloj } = require("./vista");
+
+const PISTA = { titulo: "Uno", artista: "Artista", album: "A", portada: "https://is1-ssl.mzstatic.com/x/{w}x{h}bb.{f}", duracion: 200 };
+const ESTADO = { sesion_iniciada: true, pista: PISTA, estado: "sonando", posicion: 72, volumen: 1, error: null };
+
+test("dibuja la canción que suena", () => {
+  assert.deepEqual(vista(ESTADO), {
+    titulo: "Uno", artista: "Artista", portada: "https://is1-ssl.mzstatic.com/x/160x160bb.jpg",
+    sonando: true, posicion: 72, duracion: 200, activa: true,
+  });
+});
+
+test("en pausa muestra reproducir; cargando cuenta como sonando", () => {
+  assert.equal(vista({ ...ESTADO, estado: "pausado" }).sonando, false);
+  assert.equal(vista({ ...ESTADO, estado: "cargando" }).sonando, true);
+});
+
+test("sin canción o sin sesión lo dice y desactiva los botones", () => {
+  const nada = vista({ ...ESTADO, pista: null });
+  assert.equal(nada.titulo, "Nada sonando");
+  assert.equal(nada.activa, false);
+  assert.equal(vista({ ...ESTADO, sesion_iniciada: false, pista: null }).titulo, "Inicia sesión en Anya");
+});
+
+test("solo carga portadas de Apple", () => {
+  for (const portada of [null, "http://is1-ssl.mzstatic.com/a.jpg", "https://mzstatic.com.ejemplo.net/a.jpg", "file:///etc/passwd"]) {
+    assert.equal(vista({ ...ESTADO, pista: { ...PISTA, portada } }).portada, null, String(portada));
+  }
+});
+
+test("escribe el tiempo como un reloj", () => {
+  assert.equal(reloj(0), "0:00");
+  assert.equal(reloj(72.9), "1:12");
+  assert.equal(reloj(3725), "1:02:05");
+});

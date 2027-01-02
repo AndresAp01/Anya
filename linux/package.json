@@ -5,7 +5,7 @@
   "scripts": {
     "start": "electron .",
     "dev": "electron . --dev",
-    "test": "node --test lib/*.test.js nativo/*.test.js",
+    "test": "node --test lib/*.test.js mini/*.test.js nativo/*.test.js",
     "nativo": "cargo build --release --manifest-path nativo/Cargo.toml && cp nativo/target/release/libanya_nativo.so nucleo.node"
   },
   "main": "main.js",
