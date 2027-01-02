@@ -8,6 +8,7 @@ const path = require("node:path");
 
 const { crearTemporizador } = require("./dormir");
 const { leerElegido, rutas } = require("./iconos");
+const { alRecargar } = require("./hyprland");
 const { crearBuscador, crearSeguidor } = require("./letra");
 const { copiarEnlace } = require("./navegacion");
 const { leerColores } = require("./tema");
@@ -141,8 +142,18 @@ const crearMini = (reproductor, ordenar) => {
     });
 
     const dejarDeVigilar = vigilarTema(() => enviar("colores", colores()));
+    // Tras una recarga se vuelve a quitar la barra; la segunda vez, por si el complemento que las
+    // dibuja aún no se había cargado.
+    let repetir;
+    const dejarDeEscuchar = alRecargar(() => {
+      quitarBarra();
+      clearTimeout(repetir);
+      repetir = setTimeout(quitarBarra, 1500);
+    });
     ventana.on("closed", () => {
       dejarDeVigilar();
+      dejarDeEscuchar();
+      clearTimeout(repetir);
       clearTimeout(pendienteDeFijar);
       letra.abrir(false); // una respuesta que llegue tarde no va a la ventana siguiente
       ventana = undefined;
