@@ -6,7 +6,7 @@
 
 # Anya
 
-**Apple Music en una ventana propia. En Windows 11, Rust + Tauri 2 sobre WebView2; en Linux, Electron de castLabs con el mismo núcleo en Rust.**
+**Apple Music en una ventana propia, para Windows 11 y Linux, con el mismo núcleo en Rust.**
 
 **[Repositorio](https://github.com/AndresAp01/Anya)** &nbsp;·&nbsp; **[Arquitectura](docs/adr/0002-arquitectura.md)** &nbsp;·&nbsp; **[Rapidez](docs/rapidez.md)** &nbsp;·&nbsp; **[Pendientes](docs/pendientes.md)**
 
@@ -15,7 +15,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-light.svg" />
-  <img src="docs/assets/hero-dark.svg" width="900" alt="Anya: Apple Music en una ventana propia con Tauri 2, Rust y WebView2 para Windows" />
+  <img src="docs/assets/hero-dark.svg" width="900" alt="Anya: Apple Music en una ventana propia para Windows y Linux, con el mismo núcleo en Rust y un minirreproductor en Linux" />
 </picture>
 
 </div>
@@ -24,7 +24,7 @@
 
 > La web de Apple Music funciona, pero una pestaña del navegador no es una aplicación: no tiene ventana propia, ni título con la canción, ni un perfil separado, y tarda varios segundos en empezar a sonar.
 >
-> **Anya es un envoltorio nativo y ligero para Windows 11.** Carga `music.apple.com` en una ventana de Tauri 2 con WebView2, usa el motor DRM que ya trae Edge y acelera la carga de canciones sin tocar el token de Apple ni pedir licencias por su cuenta. Hace falta una suscripción activa a Apple Music.
+> **Anya envuelve la web de Apple Music en una aplicación de escritorio.** En Windows 11 usa Tauri 2 con WebView2 y el DRM que ya trae Edge. En Linux usa el Electron de castLabs, que incluye Widevine, y además sigue en segundo plano y tiene minirreproductor. No toca el token de Apple ni pide licencias por su cuenta. Hace falta una suscripción activa a Apple Music; en Linux solo se ha probado en Omarchy (x86_64).
 
 <br />
 
@@ -34,20 +34,22 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/compare-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/compare-light.svg" />
-  <img src="docs/assets/compare-dark.svg" width="900" alt="Comparación de Anya con Electron de castLabs, CEF desde Rust y el navegador" />
+  <img src="docs/assets/compare-dark.svg" width="900" alt="Comparación de Anya en Windows y en Linux con CEF desde Rust y el navegador" />
 </picture>
 </div>
 
 <br />
 
-| | **Anya** (Rust + WebView2 / Tauri 2) | Electron de castLabs | CEF desde Rust | Navegador |
+| | **Anya en Windows** | **Anya en Linux** | CEF desde Rust | Navegador |
 | :--- | :---: | :---: | :---: | :---: |
-| **DRM en Windows** | **Sí**, viene con Edge (Widevine / PlayReady) | Sí, con firma VMP de producción | Requiere firma VMP | Sí, en el navegador |
-| **DRM en Linux** | Con Electron de castLabs (WebKitGTK no trae Widevine) | Sí en x86_64, sin ARM64 | Sin comprobar | Depende del navegador |
-| **Coste** | **0** | 0 | 0 | 0 |
-| **Rust** | **Sí** | No (Electron) | Sí | — |
-| **Ventana e integración propias** | **Sí** (ventana, título, bandeja y teclas en camino) | Sí | Sí | No |
-| **Peso** | Ligero: WebView2 ya está en el sistema | Más pesado | El más complejo de mantener | — |
+| **Motor** | Tauri 2 sobre WebView2 | Electron de castLabs | CEF | El suyo |
+| **DRM** | Sí, viene con Edge (Widevine / PlayReady) | Sí, Widevine en x86_64 | Requiere firma VMP | Depende del navegador |
+| **Rust** | Sí | Núcleo en Rust, el resto JavaScript | Sí | — |
+| **Ventana y título propios** | Sí | Sí | Sí | No |
+| **Segundo plano e icono en la barra** | Pendiente | Sí | A construir | No |
+| **Minirreproductor** | Pendiente | Sí | A construir | — |
+| **Peso** | Ligero: WebView2 ya está en el sistema | Unos 270 MB | El más complejo de mantener | — |
+| **Coste** | 0 | 0 | 0 | 0 |
 
 <details>
 <summary>Ver las opciones evaluadas y sus riesgos</summary>
@@ -59,6 +61,8 @@ La decisión está documentada en [ADR-0001](docs/adr/0001-reproduccion.md). En 
 - **Vía A (elegida):** la web de Apple dentro de Anya, con funciones propias alrededor. Coste 0, riesgo medio, y la música sigue funcionando aunque Apple cambie su web.
 - **Vía B:** interfaz propia sobre la web oculta usando su token interno. Coste 0, pero Apple puede bloquearla en cualquier momento.
 - **Vía C:** interfaz propia con la API oficial (MusicKit JS). Es la forma documentada, pero requiere una cuenta de desarrollador de Apple de 99 USD al año, descartada por ahora.
+
+En Linux se eligió Electron de castLabs ([ADR-0003](docs/adr/0003-linux.md)). WebKitGTK, que es lo que usaría Tauri allí, no trae Widevine. QtWebEngine fue más lento en las pruebas (carga con caché, mediana de 5: 1,03 s frente a 0,36 s, sin sesión) y necesita Widevine aparte.
 
 En ninguna vía se extrae audio ni se evita el DRM. Tampoco se copia el token de Apple para usarlo desde Rust.
 
@@ -72,7 +76,7 @@ En ninguna vía se extrae audio ni se evita el DRM. Tampoco se copia el token de
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arquitectura-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/arquitectura-light.svg" />
-  <img src="docs/assets/arquitectura-dark.svg" width="900" alt="Anya: ventana principal con web de Apple y puente.js, núcleo en Rust, minirreproductor e integraciones" />
+  <img src="docs/assets/arquitectura-dark.svg" width="900" alt="Anya: ventana principal con la web de Apple y puente.js, núcleo en Rust, minirreproductor en Linux e integraciones" />
 </picture>
 </div>
 
@@ -84,10 +88,12 @@ En ninguna vía se extrae audio ni se evita el DRM. Tampoco se copia el token de
 | Pieza | Responsabilidad | No hace |
 | :--- | :--- | :--- |
 | `nucleo` (biblioteca Rust) | Guarda el estado del reproductor, valida órdenes y reparte cambios | No conoce Tauri, WebView2 ni la web de Apple |
-| `app` (binario Tauri) | Crea ventanas, contiene el motor web y conecta las integraciones | No decide reglas de reproducción |
+| `app` (binario Tauri, Windows) | Crea la ventana, contiene el motor web y conecta las integraciones | No decide reglas de reproducción |
+| `linux/` (Electron) | Lo mismo en Linux: ventana, segundo plano, icono en la barra y arranque | No copia las reglas: usa `nucleo` |
+| `linux/nativo` | Expone `nucleo` a Node con napi-rs | No tiene reglas propias |
 | `puente.js` | Traduce entre el reproductor de Apple y los mensajes de Anya | No toca el token ni hace peticiones propias |
 | `precarga.js` | Quita esperas al poner canciones ([rapidez.md](docs/rapidez.md)) | No lee el token ni pide canciones o licencias por su cuenta |
-| Interfaz propia | Dibuja el estado que recibe y envía órdenes | No habla con la web de Apple |
+| `linux/mini` (minirreproductor) | Dibuja el estado que recibe y envía órdenes | No habla con la web de Apple |
 
 El contrato que permite cambiar de motor o pasar a la API oficial sin rehacer lo demás:
 
@@ -106,28 +112,32 @@ enum Orden { Reproducir, Pausar, Siguiente, Anterior, IrA { segundos: f64 } }
 
 Decisiones técnicas (detalle en [ADR-0002](docs/adr/0002-arquitectura.md)):
 
-- **Tauri 2 en lugar de solo `wry`.** Es la misma base y añade bandeja, instalador, actualizaciones y permisos.
-- **Dos ventanas, no dos webs en una.** El minirreproductor va en ventana aparte para no depender de la opción `unstable` de Tauri.
+- **En Windows, Tauri 2 en lugar de solo `wry`.** Es la misma base y añade bandeja, instalador, actualizaciones y permisos.
+- **Dos ventanas, no dos webs en una.** El minirreproductor va en ventana aparte; en el diseño de Windows, además, evita depender de la opción `unstable` de Tauri.
 - **Eventos en lugar de sondeo.** `puente.js` se suscribe al reproductor en vez de preguntar cada segundo.
-- **Minirreproductor en HTML y JavaScript**, sin framework ni paso de compilación ([ADR-0004](docs/adr/0004-minirreproductor.md)).
+- **Minirreproductor en HTML y JavaScript**, sin framework ni paso de compilación ([ADR-0004](docs/adr/0004-minirreproductor.md)). Hoy solo está en Linux.
 
 </details>
 
 <br />
 
-## Rapidez al poner canciones
+## Rapidez
 
 <div align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/rapidez-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/rapidez-light.svg" />
-  <img src="docs/assets/rapidez-dark.svg" width="900" alt="Gráfica de rapidez: primera canción de 2.3 s a 1.1 s, siguiente canción de 0.55 s a 0.35 s" />
+  <img src="docs/assets/rapidez-dark.svg" width="900" alt="Gráfica de rapidez: en Windows, la primera canción baja de 2.3 s a 1.1 s y la siguiente de 0.55 s a 0.35 s; en Linux, el bloqueo al hacer scroll en la página de inicio baja de 4.7 s a 1.7 s si se recorrió antes, aunque no siempre" />
 </picture>
 
-<sub>Medido el 2026-12-30 en Windows 11 (150 Mb) · Mediana de 5 arranques por versión · **[Detalle completo](docs/rapidez.md)**</sub>
+<sub><b>[Método y detalle completo](docs/rapidez.md)</b></sub>
 </div>
 
 <br />
+
+### Poner canciones (Windows)
+
+Medido el 2026-12-30 en Windows 11 (150 Mb), desde la pulsación hasta que el audio avanza. Mediana de 5 arranques por versión.
 
 | | Antes | Ahora |
 | :--- | ---: | ---: |
@@ -143,13 +153,26 @@ Decisiones técnicas (detalle en [ADR-0002](docs/adr/0002-arquitectura.md)):
 
 La licencia para descifrar cada canción se sigue pidiendo a Apple siempre. Anya no lee el token ni guarda nada en disco, y si algo falla la web hace lo mismo que antes. Lo que queda pendiente está en [docs/pendientes.md](docs/pendientes.md).
 
+Linux usa el mismo `precarga.js`, pero estos tiempos no se han medido allí.
+
+### Tirones al hacer scroll (Linux)
+
+Medido el 2027-01-02 (RTX 3060, monitor a 200 Hz): tiempo que la página estuvo bloqueada en un scroll automático de 6 s, mediana de 3 arranques. El tiempo se va en que la web construye las secciones, así que, cuando Anya arranca oculta, recorre antes la página de inicio.
+
+| | Sin recorrer antes | Recorrida antes |
+| :--- | ---: | ---: |
+| **Novedades, sin sesión** | 4.3 s | **0.55 s** (de 0.4 a 3.2) |
+| **Inicio, con sesión** | 4.7 s (de 4.6 a 5.5) | **1.7 s** (de 0.6 a 5.5) |
+
+No siempre ayuda: con sesión, en uno de los tres arranques no mejoró y no sabemos por qué. En Anya solo se calienta la página de inicio; las demás secciones no.
+
 <br />
 
 ## Empezar
 
 ### Windows
 
-Hoy el proyecto se ejecuta desde el código en **Windows 11** (no hay instalador todavía, es parte de la etapa 4). Necesitas Rust y una suscripción activa a Apple Music.
+Anya se ejecuta desde el código: no hay instalador todavía, es parte de la etapa 4. En Windows 11 necesitas Rust y una suscripción activa a Apple Music.
 
 ```powershell
 cargo +stable-x86_64-pc-windows-gnullvm run
@@ -168,10 +191,22 @@ Probada en Omarchy (x86_64). Hacen falta Node 22.12 o posterior, Rust y una susc
 ./linux/instalar.sh      # compila y añade Anya al lanzador
 ```
 
+El lanzador apunta a esta copia del repositorio: si la mueves, vuelve a ejecutar el script.
+
 - Al cerrar la ventana, Anya **sigue en segundo plano** y la música no se corta. Se sale con `Ctrl+Q` o desde su icono en la barra.
-- En ese mismo icono está «Abrir al iniciar sesión», apagado por defecto.
-- **Minirreproductor:** desde ese icono o con `Ctrl+M`; `Esc` lo cierra. Es una tarjeta animada con la portada en grande, que flota fijada encima y usa los colores de tu tema de Omarchy ([ADR-0004](docs/adr/0004-minirreproductor.md)).
+- En ese mismo icono está «Abrir al iniciar sesión», apagado por defecto. Al abrirse así arranca oculta y prepara la página de inicio.
 - La sesión de Apple se guarda en `~/.config/anya`.
+
+#### Minirreproductor
+
+Se abre desde el icono de la barra o con `Ctrl+M`. Es una tarjeta de 360×540 con la portada en grande, el título, el artista y el álbum, la barra de progreso y los botones de anterior, reproducir o pausar y siguiente ([ADR-0004](docs/adr/0004-minirreproductor.md)).
+
+- La portada respira al sonar y entra por el lado hacia el que se avanza; los textos largos se deslizan. Respeta la preferencia de movimiento reducido.
+- `Espacio` pausa, las flechas saltan 5 s y `Esc` o `Ctrl+M` lo cierran.
+- En Hyprland flota y queda fijado encima, sin tocar tu configuración.
+- Usa los colores de tu tema de Omarchy y cambia con él; fuera de Omarchy, colores oscuros fijos.
+- Sin volumen, aleatorio, cola ni letra de las canciones por ahora.
+- Las animaciones cuestan: cerca del 17 % de un núcleo mientras suena y 0 % en pausa (medido a 200 Hz con una maqueta).
 
 Para desarrollar, dentro de `linux/`:
 
@@ -183,7 +218,7 @@ npm test
 ```
 
 <details>
-<summary><b>Pruebas y desarrollo en Windows</b></summary>
+<summary><b>Pruebas y desarrollo en Windows y el núcleo</b></summary>
 
 <br />
 
@@ -199,7 +234,7 @@ node --test app/src/puente.test.js app/src/precarga.test.js
 - `puente.js`: pruebas con un reproductor de Apple simulado.
 - Reproducción real: lista manual corta antes de cada versión, porque necesita una cuenta con suscripción.
 
-La elección técnica está en [docs/adr/0001-reproduccion.md](docs/adr/0001-reproduccion.md) y la arquitectura en [docs/adr/0002-arquitectura.md](docs/adr/0002-arquitectura.md). Tareas abiertas: [docs/pendientes.md](docs/pendientes.md).
+Decisiones: [reproducción](docs/adr/0001-reproduccion.md), [arquitectura](docs/adr/0002-arquitectura.md), [Linux](docs/adr/0003-linux.md) y [minirreproductor](docs/adr/0004-minirreproductor.md). Tareas abiertas: [docs/pendientes.md](docs/pendientes.md).
 
 </details>
 
@@ -207,9 +242,11 @@ La elección técnica está en [docs/adr/0001-reproduccion.md](docs/adr/0001-rep
 
 ## Seguridad y límites
 
-- **La web de Apple es contenido remoto.** Solo puede enviar los mensajes del contrato (`allow-evento` en `app/capabilities/web-de-apple.json`, limitado a `https://music.apple.com`), sin acceso a archivos, comandos ni otras funciones de Tauri.
-- **Rust valida el origen y el mensaje.** Descarta lo que no entiende, y los enlaces fuera de dominios de Apple se abren en el navegador del sistema, solo si son `http` o `https`.
-- **La sesión vive en el perfil de WebView2**, no en la carpeta del proyecto. Anya nunca lee ni registra la contraseña ni los tokens.
+- **La web de Apple es contenido remoto.** Solo puede enviar los mensajes del contrato, y solo desde `https://music.apple.com` (en Windows, `allow-evento` en `app/capabilities/web-de-apple.json`; en Linux, `linux/lib/mensajes.js`), sin acceso a archivos ni comandos.
+- **Rust valida el mensaje.** Descarta lo que no entiende, y los enlaces fuera de dominios de Apple se abren en el navegador del sistema, solo si son `http` o `https`.
+- **Permisos en Linux:** a los dominios de Apple solo se les concede el DRM, la pantalla completa y copiar al portapapeles.
+- **El minirreproductor** solo carga archivos propios y las portadas de `mzstatic.com`, y solo puede recibir estado y colores y pedir órdenes del contrato.
+- **La sesión** vive en el perfil de WebView2 en Windows y en `~/.config/anya` en Linux; al desarrollar, en `.perfil`, que Git ignora. Anya nunca lee ni registra la contraseña ni los tokens.
 - **Sin atajos con el DRM.** No se extrae audio, no se evade la licencia y no se hacen peticiones propias con la sesión del usuario.
 - **Riesgo con Apple.** Esto es una lectura de textos públicos, no asesoría legal: los términos de Apple no contemplan con claridad una app que envuelve su web. Está explicado en [ADR-0002](docs/adr/0002-arquitectura.md).
 
@@ -221,11 +258,13 @@ La elección técnica está en [docs/adr/0001-reproduccion.md](docs/adr/0001-rep
 | :--- | :--- |
 | 1. **Base:** pasar el prototipo a Tauri con `nucleo`, `app` y `puente.js` | **Hecho** (compila sin Visual Studio) |
 | 2. **Medir la carga** y decidir qué se puede acelerar | **Hecho** ([rapidez.md](docs/rapidez.md)) |
-| 3. **Uso diario:** teclas multimedia, bandeja, minirreproductor y notificaciones | **En curso** |
+| 3. **Uso diario:** segundo plano, icono en la barra y arranque con la sesión | **Linux: hecho** · Windows: pendiente |
+| 3. **Uso diario:** minirreproductor | **Linux: hecho** · Windows: pendiente |
+| 3. **Uso diario:** teclas multimedia y notificaciones | Pendiente |
 | 4. **Extras:** Discord, Last.fm, instalador y actualizaciones | Pendiente |
-| 5. **Después:** Linux y la vía C si hay cuenta de desarrollador | **Linux: primera versión**; vía C pendiente |
+| 5. **Después:** Linux y la vía C si hay cuenta de desarrollador | **Linux: primera versión hecha** · vía C pendiente |
 
-**Linux:** WebKitGTK no trae Widevine, así que usa el Electron de castLabs. `nucleo`, `puente.js` y `precarga.js` son los mismos que en Windows ([ADR-0003](docs/adr/0003-linux.md)).
+**Linux:** usa el Electron de castLabs; `nucleo`, `puente.js` y `precarga.js` son los mismos que en Windows. Límites conocidos: sin ARM64 ni instalador, ocupa memoria en segundo plano, las secciones sin visitar pueden dar tirones la primera vez y, según [Sidra](https://github.com/wimpysworld/sidra/wiki), la web de Apple no ofrece audio sin pérdida en Linux.
 
 <br />
 
@@ -242,7 +281,7 @@ Lo que no hace: extraer audio, saltarse el DRM ni apropiarse del token de la web
 <div align="center">
 
 <sub>
-Documentación: <a href="docs/adr/0001-reproduccion.md">ADR-0001</a> · <a href="docs/adr/0002-arquitectura.md">ADR-0002</a> · <a href="docs/rapidez.md">Rapidez</a> · <a href="docs/pendientes.md">Pendientes</a><br />
+Documentación: <a href="docs/adr/0001-reproduccion.md">ADR-0001</a> · <a href="docs/adr/0002-arquitectura.md">ADR-0002</a> · <a href="docs/adr/0003-linux.md">ADR-0003</a> · <a href="docs/adr/0004-minirreproductor.md">ADR-0004</a> · <a href="docs/rapidez.md">Rapidez</a> · <a href="docs/pendientes.md">Pendientes</a><br />
 Proyecto personal de <a href="https://github.com/AndresAp01">AndresAp01</a> · Sin afiliación con Apple Inc.
 </sub>
 
