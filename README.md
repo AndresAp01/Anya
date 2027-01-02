@@ -43,11 +43,11 @@
 | | **Anya en Windows** | **Anya en Linux** | CEF desde Rust | Navegador |
 | :--- | :---: | :---: | :---: | :---: |
 | **Motor** | Tauri 2 sobre WebView2 | Electron de castLabs | CEF | El suyo |
-| **DRM** | Sí, viene con Edge (Widevine / PlayReady) | Sí, Widevine en x86_64 | Requiere firma VMP | Depende del navegador |
+| **DRM** | Sí, viene con Edge (Widevine / PlayReady) | Sí, Widevine en x86_64 | Requiere firma VMP; en Linux, sin comprobar | Depende del navegador |
 | **Rust** | Sí | Núcleo en Rust, el resto JavaScript | Sí | — |
 | **Ventana y título propios** | Sí | Sí | Sí | No |
-| **Segundo plano e icono en la barra** | Pendiente | Sí | A construir | No |
-| **Minirreproductor** | Pendiente | Sí | A construir | — |
+| **Segundo plano e icono en la barra** | Pendiente | Sí | — | No |
+| **Minirreproductor** | Pendiente | Sí | — | — |
 | **Peso** | Ligero: WebView2 ya está en el sistema | Unos 270 MB | El más complejo de mantener | — |
 | **Coste** | 0 | 0 | 0 | 0 |
 
@@ -62,7 +62,7 @@ La decisión está documentada en [ADR-0001](docs/adr/0001-reproduccion.md). En 
 - **Vía B:** interfaz propia sobre la web oculta usando su token interno. Coste 0, pero Apple puede bloquearla en cualquier momento.
 - **Vía C:** interfaz propia con la API oficial (MusicKit JS). Es la forma documentada, pero requiere una cuenta de desarrollador de Apple de 99 USD al año, descartada por ahora.
 
-En Linux se eligió Electron de castLabs ([ADR-0003](docs/adr/0003-linux.md)). WebKitGTK, que es lo que usaría Tauri allí, no trae Widevine. QtWebEngine fue más lento en las pruebas (carga con caché, mediana de 5: 1,03 s frente a 0,36 s, sin sesión) y necesita Widevine aparte.
+En Linux se eligió Electron de castLabs ([ADR-0003](docs/adr/0003-linux.md)). WebKitGTK, que es lo que usaría Tauri allí, no trae Widevine. QtWebEngine fue más lento en las pruebas (carga con caché, mediana de 5: 1.03 s frente a 0.36 s, sin sesión) y necesita Widevine aparte.
 
 En ninguna vía se extrae audio ni se evita el DRM. Tampoco se copia el token de Apple para usarlo desde Rust.
 
@@ -199,10 +199,10 @@ El lanzador apunta a esta copia del repositorio: si la mueves, vuelve a ejecutar
 
 #### Minirreproductor
 
-Se abre desde el icono de la barra o con `Ctrl+M`. Es una tarjeta de 360×540 con la portada en grande, el título, el artista y el álbum, la barra de progreso y los botones de anterior, reproducir o pausar y siguiente ([ADR-0004](docs/adr/0004-minirreproductor.md)).
+Se abre desde el icono de la barra o con `Ctrl+M` en la ventana principal. Es una tarjeta de 360×540 con la portada en grande, el título, el artista y el álbum, la barra de progreso y los botones de anterior, reproducir o pausar y siguiente ([ADR-0004](docs/adr/0004-minirreproductor.md)).
 
 - La portada respira al sonar y entra por el lado hacia el que se avanza; los textos largos se deslizan. Respeta la preferencia de movimiento reducido.
-- `Espacio` pausa, las flechas saltan 5 s y `Esc` o `Ctrl+M` lo cierran.
+- `Espacio` pausa o reanuda, las flechas saltan 5 s y `Esc` o `Ctrl+M` lo cierran.
 - En Hyprland flota y queda fijado encima, sin tocar tu configuración.
 - Usa los colores de tu tema de Omarchy y cambia con él; fuera de Omarchy, colores oscuros fijos.
 - Sin volumen, aleatorio, cola ni letra de las canciones por ahora.
