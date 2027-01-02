@@ -72,6 +72,7 @@ test("cuenta el estado inicial al conectarse", () => {
     { tipo: "volumen", datos: 0.5 },
     { tipo: "aleatorio", datos: false },
     { tipo: "repetir", datos: "no" },
+    { tipo: "cola", datos: [] },
   ]);
 });
 
@@ -82,7 +83,7 @@ test("espera a que exista el reproductor y después deja de preguntar", () => {
   assert.equal(p.enviados.length, 0);
   mk.actual = reproductor();
   p.avanzar();
-  assert.equal(p.enviados.length, 7);
+  assert.equal(p.enviados.length, 8);
   assert.equal(p.relojes.size, 0);
 });
 
@@ -160,4 +161,26 @@ test("avisa de cómo repite y lo cambia", () => {
     mk.emitir("repeatModeDidChange");
   }
   assert.deepEqual(enviados.map((e) => e.datos), ["una", "todo", "no"]);
+});
+
+const enCola = (name) => ({ attributes: { name, artistName: "A" } });
+
+test("cuenta lo que viene después de la canción que suena y salta a ello", () => {
+  const saltos = [];
+  const items = ["Uno", "Dos", "Tres"].map(enCola);
+  const { mk, ventana, vaciar, enviados } = conectado({
+    queue: { items, position: 0 }, nowPlayingItemIndex: 0, changeToMediaAtIndex: (i) => saltos.push(i),
+  });
+  vaciar();
+  mk.emitir("queuePositionDidChange", { nowPlayingItemIndex: 1 });
+  assert.deepEqual(enviados, [{ tipo: "cola", datos: [{ indice: 2, titulo: "Tres", artista: "A" }] }]);
+  ventana.__anyaOrden({ tipo: "ir_a_cola", datos: { indice: 2 } });
+  assert.deepEqual(saltos, [2]);
+});
+
+test("de una cola muy larga solo cuenta las treinta siguientes", () => {
+  const items = Array.from({ length: 100 }, (_, i) => enCola(`C${i}`));
+  const { enviados } = conectado({ queue: { items, position: 4 }, nowPlayingItemIndex: 4 });
+  const cola = enviados.find((e) => e.tipo === "cola").datos;
+  assert.deepEqual([cola.length, cola[0].indice], [30, 5]);
 });

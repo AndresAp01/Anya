@@ -7,7 +7,7 @@
     return url?.protocol === "https:" && url.hostname.endsWith(".mzstatic.com") ? url.href : null;
   };
 
-  const vista = ({ sesion_iniciada, pista, estado, posicion, volumen, aleatorio, repetir }) => ({
+  const vista = ({ sesion_iniciada, pista, estado, posicion, volumen, aleatorio, repetir, cola }) => ({
     titulo: pista?.titulo ?? (sesion_iniciada === false ? "Inicia sesión en Anya" : "Nada sonando"),
     artista: pista?.artista ?? "",
     album: pista?.album ?? "",
@@ -21,6 +21,7 @@
     volumen: volumen ?? null,
     aleatorio: aleatorio === true,
     repetir: repetir ?? "no",
+    cola: cola ?? [],
   });
 
   const reloj = (segundos) => {

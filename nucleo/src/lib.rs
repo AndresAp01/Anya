@@ -15,6 +15,8 @@ pub enum Evento {
     Volumen(f32),
     Aleatorio(bool),
     Repetir(Repetir),
+    /// Lo que viene después de la canción que suena.
+    Cola(Vec<EnCola>),
     Error { codigo: String },
 }
 
@@ -48,6 +50,14 @@ pub enum Repetir {
     Todo,
 }
 
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+pub struct EnCola {
+    /// Su lugar en la cola del reproductor.
+    pub indice: u32,
+    pub titulo: String,
+    pub artista: String,
+}
+
 /// Lo que Anya pide al motor web.
 #[derive(Debug, Clone, Copy, PartialEq, Deserialize, Serialize)]
 #[serde(tag = "tipo", content = "datos", rename_all = "snake_case")]
@@ -61,6 +71,7 @@ pub enum Orden {
     Volumen { nivel: f32 },
     Aleatorio { activo: bool },
     Repetir { modo: Repetir },
+    IrACola { indice: u32 },
 }
 
 /// Lo último que se sabe del reproductor.
@@ -74,6 +85,7 @@ pub struct Reproductor {
     pub volumen: Option<f32>,
     pub aleatorio: bool,
     pub repetir: Repetir,
+    pub cola: Vec<EnCola>,
     pub error: Option<String>,
 }
 
@@ -84,6 +96,7 @@ impl Reproductor {
             Orden::IrA { segundos } => {
                 self.pista.as_ref().is_some_and(|p| (0.0..=p.duracion).contains(segundos))
             }
+            Orden::IrACola { indice } => self.cola.iter().any(|c| c.indice == *indice),
             Orden::Volumen { nivel } => (0.0..=1.0).contains(nivel),
             _ => true,
         }
@@ -114,6 +127,7 @@ impl Reproductor {
             Evento::Error { codigo } => self.error = Some(codigo),
             Evento::Aleatorio(activo) => self.aleatorio = activo,
             Evento::Repetir(modo) => self.repetir = modo,
+            Evento::Cola(cola) => self.cola = cola,
             // La misma pista otra vez, o números que no pueden ser.
             Evento::Pista(_) | Evento::Posicion { .. } | Evento::Volumen(_) => {}
         }
@@ -234,6 +248,20 @@ mod tests {
         assert_eq!(r.repetir, Repetir::Una);
         let orden = serde_json::from_str::<Orden>(r#"{"tipo":"repetir","datos":{"modo":"todo"}}"#);
         assert_eq!(orden.unwrap(), Orden::Repetir { modo: Repetir::Todo });
+    }
+
+    #[test]
+    fn solo_salta_a_lo_que_esta_en_la_cola() {
+        let mut r = Reproductor::default();
+        assert!(!r.admite(&Orden::IrACola { indice: 2 }));
+        let evento = serde_json::from_str::<Evento>(
+            r#"{"tipo":"cola","datos":[{"indice":2,"titulo":"Dos","artista":"A"}]}"#,
+        );
+        assert!(r.aplicar(evento.unwrap()));
+        assert!(r.admite(&Orden::IrACola { indice: 2 }));
+        assert!(!r.admite(&Orden::IrACola { indice: 3 }));
+        let orden = serde_json::from_str::<Orden>(r#"{"tipo":"ir_a_cola","datos":{"indice":2}}"#);
+        assert_eq!(orden.unwrap(), Orden::IrACola { indice: 2 });
     }
 
     #[test]

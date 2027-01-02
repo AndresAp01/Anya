@@ -30,6 +30,16 @@
     duracion: (Number(atributos.durationInMillis) || 0) / 1000,
   } : null;
 
+  // Lo que viene después de la canción que suena. Treinta bastan y el mensaje no crece sin límite.
+  const leerCola = (mk) => {
+    const desde = (mk.nowPlayingItemIndex ?? mk.queue?.position ?? -1) + 1;
+    return (mk.queue?.items ?? []).slice(desde, desde + 30).map((item, i) => ({
+      indice: desde + i,
+      titulo: item.attributes?.name ?? "",
+      artista: item.attributes?.artistName ?? "",
+    }));
+  };
+
   // Las órdenes de `nucleo` (`Orden`), con las mismas funciones que usan los botones de la web.
   const ORDENES = {
     reproducir: (mk) => mk.play(),
@@ -37,6 +47,7 @@
     siguiente: (mk) => mk.skipToNextItem(),
     anterior: (mk) => mk.skipToPreviousItem(),
     ir_a: (mk, { segundos }) => mk.seekToTime(segundos),
+    ir_a_cola: (mk, { indice }) => mk.changeToMediaAtIndex(indice),
     volumen: (mk, { nivel }) => { mk.volume = nivel; },
     aleatorio: (mk, { activo }) => { mk.shuffleMode = activo ? 1 : 0; },
     repetir: (mk, { modo }) => { mk.repeatMode = REPETIR.indexOf(modo); },
@@ -58,6 +69,11 @@
       mk.addEventListener(nombre, avisar);
       avisar();
     }
+    const avisarCola = () => enviar("cola", leerCola(mk));
+    for (const nombre of ["queueItemsDidChange", "queuePositionDidChange", "nowPlayingItemDidChange", "shuffleModeDidChange"]) {
+      mk.addEventListener(nombre, avisarCola);
+    }
+    avisarCola();
     mk.addEventListener("mediaPlaybackError", (e) => {
       const error = e?.error ?? e;
       delete ultimos.error; // el mismo error puede repetirse
