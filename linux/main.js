@@ -6,6 +6,7 @@ const path = require("node:path");
 
 const { Reproductor } = require("./nucleo.node");
 const { estaActivo, activar, desactivar } = require("./lib/arranque");
+const { guion: guionDeCalentar } = require("./lib/calentar");
 const { crearCiclo } = require("./lib/ciclo");
 const { crearReceptor } = require("./lib/mensajes");
 const { esDeApple, puedeAbrirFuera, esFalloDeRed, permisoConcedido } = require("./lib/navegacion");
@@ -69,6 +70,14 @@ function crearVentana({ oculta = false } = {}) {
     recibir(e.senderFrame?.url ?? "", e.senderFrame === web.mainFrame, evento));
   // El título lo pone Anya, no la página.
   ventana.on("page-title-updated", (e) => e.preventDefault());
+
+  if (oculta) {
+    // Si se abre a medias, el recorrido se detiene.
+    ventana.once("show", () => web.executeJavaScript("window.__anyaAbierta = true").catch(() => {}));
+    web.once("did-finish-load", () => {
+      if (!ventana.isVisible()) web.executeJavaScript(guionDeCalentar).catch(() => {});
+    });
+  }
 
   web.on("did-fail-load", (_, codigo, _descripcion, _url, esMarcoPrincipal) => {
     if (esFalloDeRed(codigo, esMarcoPrincipal)) ventana.loadFile(path.join(__dirname, "sin-red.html"));
