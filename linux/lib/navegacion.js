@@ -14,8 +14,9 @@ const puedeAbrirFuera = (url) => ["http:", "https:"].includes(leer(url)?.protoco
 // -3 es una navegación cancelada, que no es un fallo.
 const esFalloDeRed = (codigo, esMarcoPrincipal) => esMarcoPrincipal && codigo !== -3;
 
-// DRM y pantalla completa. Electron concede todo lo demás si no se le dice lo contrario.
-const permisoConcedido = (permiso, url) =>
-  ["mediaKeySystem", "fullscreen"].includes(permiso) && esDeApple(url);
+// DRM, pantalla completa y «copiar enlace». Electron concede todo lo demás si no se le dice lo
+// contrario.
+const PERMISOS = ["mediaKeySystem", "fullscreen", "clipboard-sanitized-write"];
+const permisoConcedido = (permiso, url) => PERMISOS.includes(permiso) && esDeApple(url);
 
 module.exports = { esDeApple, puedeAbrirFuera, esFalloDeRed, permisoConcedido };

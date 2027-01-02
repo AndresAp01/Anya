@@ -9,6 +9,7 @@ const { estaActivo, activar, desactivar } = require("./lib/arranque");
 const { guion: guionDeCalentar } = require("./lib/calentar");
 const { crearCiclo } = require("./lib/ciclo");
 const { crearReceptor } = require("./lib/mensajes");
+const { crearRecuperador } = require("./lib/recuperar");
 const { esDeApple, puedeAbrirFuera, esFalloDeRed, permisoConcedido } = require("./lib/navegacion");
 
 const WEB = "https://music.apple.com/";
@@ -78,6 +79,9 @@ function crearVentana({ oculta = false } = {}) {
       if (!ventana.isVisible()) web.executeJavaScript(guionDeCalentar).catch(() => {});
     });
   }
+
+  const recuperar = crearRecuperador(() => ventana.loadURL(WEB).catch(() => {}));
+  web.on("render-process-gone", (_, { reason }) => recuperar(reason));
 
   web.on("did-fail-load", (_, codigo, _descripcion, _url, esMarcoPrincipal) => {
     if (esFalloDeRed(codigo, esMarcoPrincipal)) ventana.loadFile(path.join(__dirname, "sin-red.html"));

@@ -36,3 +36,9 @@ test("la web solo recibe los permisos que necesita", () => {
   assert.equal(permisoConcedido("media", "https://music.apple.com/"), false);
   assert.equal(permisoConcedido("mediaKeySystem", "https://ejemplo.net/"), false);
 });
+
+test("la web puede copiar al portapapeles, pero no leerlo", () => {
+  assert.equal(permisoConcedido("clipboard-sanitized-write", "https://music.apple.com/"), true);
+  assert.equal(permisoConcedido("clipboard-read", "https://music.apple.com/"), false);
+  assert.equal(permisoConcedido("clipboard-sanitized-write", "https://ejemplo.net/"), false);
+});
