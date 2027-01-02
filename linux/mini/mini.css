@@ -241,7 +241,8 @@ button:disabled { opacity: .35; box-shadow: none !important; }
   -webkit-app-region: no-drag; animation: entrar .5s var(--suave) both;
   mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
 }
-#cola h2 { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .5; padding: 14px 0 6px; }
+.con-cola #cola { mask-image: linear-gradient(to bottom, #000 82%, transparent); }
+#cola h2 { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .6; padding: 6px 0; }
 #siguientes { list-style: none; display: flex; flex-direction: column; gap: 2px; padding-bottom: 24px; }
 #siguientes button { display: block; width: 100%; padding: 6px 12px; border-radius: 10px; text-align: left; transition: background-color .2s; }
 #siguientes button:hover { background: color-mix(in srgb, var(--texto) 10%, transparent); }
