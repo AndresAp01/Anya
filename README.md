@@ -6,7 +6,7 @@
 
 # Anya
 
-**Apple Music en una ventana propia para Windows 11. Rust + Tauri 2 sobre WebView2, sin Electron.**
+**Apple Music en una ventana propia. En Windows 11, Rust + Tauri 2 sobre WebView2; en Linux, Electron de castLabs con el mismo núcleo en Rust.**
 
 **[Repositorio](https://github.com/AndresAp01/Anya)** &nbsp;·&nbsp; **[Arquitectura](docs/adr/0002-arquitectura.md)** &nbsp;·&nbsp; **[Rapidez](docs/rapidez.md)** &nbsp;·&nbsp; **[Pendientes](docs/pendientes.md)**
 
@@ -43,7 +43,7 @@
 | | **Anya** (Rust + WebView2 / Tauri 2) | Electron de castLabs | CEF desde Rust | Navegador |
 | :--- | :---: | :---: | :---: | :---: |
 | **DRM en Windows** | **Sí**, viene con Edge (Widevine / PlayReady) | Sí, con firma VMP de producción | Requiere firma VMP | Sí, en el navegador |
-| **DRM en Linux** | Pendiente: WebKitGTK no trae Widevine | Sí en x86_64, sin ARM64 | Sin comprobar | Depende del navegador |
+| **DRM en Linux** | Con Electron de castLabs (WebKitGTK no trae Widevine) | Sí en x86_64, sin ARM64 | Sin comprobar | Depende del navegador |
 | **Coste** | **0** | 0 | 0 | 0 |
 | **Rust** | **Sí** | No (Electron) | Sí | — |
 | **Ventana e integración propias** | **Sí** (ventana, título, bandeja y teclas en camino) | Sí | Sí | No |
@@ -159,11 +159,13 @@ foreground = "#cfd8ea"
 accent = "#ff5fa2"
 ```
 
-El botón «Abrir la carpeta de temas» muestra dónde ponerlos. Al guardar el archivo, Anya aplica el cambio al momento. Solo lee colores, así que un tema ajeno no puede traer código, y si un texto no se lee bien, lo corrige. Detalle en [ADR-0003](docs/adr/0003-temas.md).
+El botón «Abrir la carpeta de temas» muestra dónde ponerlos. Al guardar el archivo, Anya aplica el cambio al momento. Solo lee colores, así que un tema ajeno no puede traer código, y si un texto no se lee bien, lo corrige. Detalle en [ADR-0004](docs/adr/0004-temas.md). Por ahora solo están en Windows.
 
 <br />
 
 ## Empezar
+
+### Windows
 
 Hoy el proyecto se ejecuta desde el código en **Windows 11** (no hay instalador todavía, es parte de la etapa 4). Necesitas Rust y una suscripción activa a Apple Music.
 
@@ -176,8 +178,29 @@ cargo +stable-x86_64-pc-windows-gnullvm run
   `rustup toolchain install stable-x86_64-pc-windows-gnullvm --profile minimal`
 - Al desarrollar, la sesión de Apple y tus temas se guardan en `.perfil` (ignorada por Git). Para cerrar la sesión, borra su contenido menos la carpeta `temas`.
 
+### Linux
+
+Probada en Omarchy (x86_64). Hacen falta Node 22.12 o posterior, Rust y una suscripción activa. Usa Electron de castLabs, que descarga Widevine la primera vez. El diseño está en [ADR-0003](docs/adr/0003-linux.md).
+
+```bash
+./linux/instalar.sh      # compila y añade Anya al lanzador
+```
+
+- Al cerrar la ventana, Anya **sigue en segundo plano** y la música no se corta. Se sale con `Ctrl+Q` o desde su icono en la barra.
+- En ese mismo icono está «Abrir al iniciar sesión», apagado por defecto.
+- La sesión de Apple se guarda en `~/.config/anya`.
+
+Para desarrollar, dentro de `linux/`:
+
+```bash
+npm ci && node node_modules/electron/install.js
+npm run nativo           # el núcleo como módulo de Node
+npm run dev              # la sesión va a .perfil
+npm test
+```
+
 <details>
-<summary><b>Pruebas y desarrollo</b></summary>
+<summary><b>Pruebas y desarrollo en Windows</b></summary>
 
 <br />
 
@@ -193,7 +216,7 @@ node --test app/src/puente.test.js app/src/precarga.test.js app/src/tema.test.js
 - `puente.js`: pruebas con un reproductor de Apple simulado.
 - Reproducción real: lista manual corta antes de cada versión, porque necesita una cuenta con suscripción.
 
-La elección técnica está en [docs/adr/0001-reproduccion.md](docs/adr/0001-reproduccion.md), la arquitectura en [docs/adr/0002-arquitectura.md](docs/adr/0002-arquitectura.md) y los temas en [docs/adr/0003-temas.md](docs/adr/0003-temas.md). Tareas abiertas: [docs/pendientes.md](docs/pendientes.md).
+La elección técnica está en [docs/adr/0001-reproduccion.md](docs/adr/0001-reproduccion.md), la arquitectura en [docs/adr/0002-arquitectura.md](docs/adr/0002-arquitectura.md) y los temas en [docs/adr/0004-temas.md](docs/adr/0004-temas.md). Tareas abiertas: [docs/pendientes.md](docs/pendientes.md).
 
 </details>
 
@@ -217,9 +240,9 @@ La elección técnica está en [docs/adr/0001-reproduccion.md](docs/adr/0001-rep
 | 2. **Medir la carga** y decidir qué se puede acelerar | **Hecho** ([rapidez.md](docs/rapidez.md)) |
 | 3. **Uso diario:** teclas multimedia, bandeja, minirreproductor y notificaciones | **En curso** |
 | 4. **Extras:** Discord, Last.fm, instalador y actualizaciones | Pendiente |
-| 5. **Después:** Linux y la vía C si hay cuenta de desarrollador | Pendiente |
+| 5. **Después:** Linux y la vía C si hay cuenta de desarrollador | **Linux: primera versión**; vía C pendiente |
 
-**Linux:** WebKitGTK, el motor de Tauri en Linux, no trae Widevine. `nucleo` se reutiliza y cambia el motor; los candidatos a probar son el Electron de castLabs ([Sidra](https://github.com/wimpysworld/sidra)) y QtWebEngine con Widevine del sistema ([Scratter](https://github.com/scratterapp/scratter)).
+**Linux:** WebKitGTK no trae Widevine, así que usa el Electron de castLabs. `nucleo`, `puente.js` y `precarga.js` son los mismos que en Windows ([ADR-0003](docs/adr/0003-linux.md)).
 
 <br />
 
@@ -236,7 +259,7 @@ Lo que no hace: extraer audio, saltarse el DRM ni apropiarse del token de la web
 <div align="center">
 
 <sub>
-Documentación: <a href="docs/adr/0001-reproduccion.md">ADR-0001</a> · <a href="docs/adr/0002-arquitectura.md">ADR-0002</a> · <a href="docs/adr/0003-temas.md">ADR-0003</a> · <a href="docs/rapidez.md">Rapidez</a> · <a href="docs/pendientes.md">Pendientes</a><br />
+Documentación: <a href="docs/adr/0001-reproduccion.md">ADR-0001</a> · <a href="docs/adr/0002-arquitectura.md">ADR-0002</a> · <a href="docs/adr/0003-linux.md">ADR-0003</a> · <a href="docs/adr/0004-temas.md">ADR-0004</a> · <a href="docs/rapidez.md">Rapidez</a> · <a href="docs/pendientes.md">Pendientes</a><br />
 Proyecto personal de <a href="https://github.com/AndresAp01">AndresAp01</a> · Sin afiliación con Apple Inc.
 </sub>
 

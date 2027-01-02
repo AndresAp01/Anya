@@ -25,3 +25,23 @@ No se comparó con Edge porque habría que iniciar sesión también allí. WebVi
 ## Cómo repetirlo
 
 Abrir una sola ventana, comprobar que no queda ningún proceso `msedgewebview2` de Anya de la prueba anterior y usar canciones que no hayan sonado ese día. Las ventanas que quedan abiertas comparten el DRM ya encendido y falsean los tiempos.
+
+## Linux: tirones al hacer scroll
+
+Medido el 2027-01-02 (RTX 3060, 200 Hz, sin sesión), en un scroll automático de 6 s por Novedades. Se anota el tiempo que la página estuvo bloqueada; mediana de 3 arranques.
+
+| | Tiempo bloqueado |
+|---|---|
+| Primera vez | 4,3 s |
+| Con la página recorrida antes, con la ventana oculta | 0,55 s (de 0,4 a 3,2) |
+
+El tiempo se va en que la web construye las secciones, no en descargarlas ni en la gráfica. Por eso, al arrancar oculta, Anya recorre la página de inicio (`linux/lib/calentar.js`). Las demás secciones no se calientan.
+
+Repetido el mismo día con la sesión iniciada, en la página de inicio (3 arranques):
+
+| | Tiempo bloqueado |
+|---|---|
+| Sin recorrer antes | 4,7 s (de 4,6 a 5,5) |
+| Recorrida antes | 1,7 s (de 0,6 a 5,5) |
+
+Con sesión ayuda, pero no siempre: en uno de los tres arranques no mejoró. No sabemos por qué.

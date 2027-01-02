@@ -1,6 +1,8 @@
 [workspace]
 members = ["app", "nucleo"]
 resolver = "3"
+# El módulo de Node de Linux tiene su propio espacio: en Windows no se compila.
+exclude = ["linux"]
 
 [workspace.package]
 version = "0.1.0"

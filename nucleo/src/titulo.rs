@@ -1,6 +1,6 @@
 //! Texto de la barra de la ventana.
 
-use nucleo::Reproductor;
+use crate::Reproductor;
 
 pub fn titulo(r: &Reproductor) -> String {
     if let Some(codigo) = &r.error {
@@ -17,7 +17,7 @@ pub fn titulo(r: &Reproductor) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use nucleo::Evento;
+    use crate::Evento;
 
     #[test]
     fn muestra_lo_mas_importante_en_cada_momento() {
@@ -27,7 +27,7 @@ mod tests {
         assert_eq!(titulo(&r), "Anya: inicia sesión en Apple Music");
         r.aplicar(Evento::Sesion { iniciada: true });
         assert_eq!(titulo(&r), "Anya");
-        r.aplicar(Evento::Pista(Some(nucleo::Pista {
+        r.aplicar(Evento::Pista(Some(crate::Pista {
             titulo: "Uno".into(),
             artista: "Artista".into(),
             album: "Álbum".into(),

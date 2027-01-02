@@ -1,4 +1,4 @@
-# ADR-0003: Temas
+# ADR-0004: Temas
 
 **Estado:** Aceptado (Patrick, 2026-12-30), solo colores.
 **Fecha:** 2026-12-30
@@ -34,3 +34,4 @@ Se usan los nombres de `colors.toml` de Omarchy, así que sus temas sirven sin c
 - Si Apple cambia los nombres de sus variables principales, Anya quita el tema y lo explica. Un cambio más pequeño puede dejar alguna parte con el color de Apple.
 - Cambiar la apariencia de la web aumenta el riesgo con Apple, como ya decía el ADR-0002.
 - El fondo con imagen y el tipo de letra quedan para después.
+- Por ahora solo están en Windows. En Linux ([ADR-0003](0003-linux.md)), `tema.rs` ya está en el núcleo compartido, pero faltan la ventana de temas y aplicar el CSS desde Electron.

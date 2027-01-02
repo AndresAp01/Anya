@@ -4,14 +4,13 @@ mod catalogo;
 mod hoja;
 mod navegacion;
 mod temas;
-mod titulo;
 
 use std::{
     path::{Path, PathBuf},
     sync::Mutex,
 };
 
-use nucleo::{Evento, Reproductor};
+use nucleo::{Evento, Reproductor, titulo};
 use tauri::{
     App, AppHandle, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
     webview::{NewWindowResponse, PageLoadEvent},
