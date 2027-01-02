@@ -47,6 +47,7 @@ function abrir(mk, { host = "music.apple.com", enMarco = false } = {}) {
   ventana.top = enMarco ? {} : ventana;
   vm.runInNewContext(PUENTE, ventana);
   return {
+    ventana,
     enviados,
     relojes,
     avanzar: () => [...relojes.values()].forEach((f) => f()),
@@ -118,4 +119,21 @@ test("no hace nada fuera de la página principal de Apple Music", () => {
     p.avanzar();
     assert.equal(p.enviados.length, 0);
   }
+});
+
+test("cumple las órdenes con el reproductor de Apple", () => {
+  const hecho = [];
+  const p = abrir({ actual: reproductor({
+    play: () => hecho.push("play"),
+    pause: () => hecho.push("pause"),
+    skipToNextItem: () => hecho.push("siguiente"),
+    skipToPreviousItem: () => hecho.push("anterior"),
+    seekToTime: (s) => hecho.push(`ir ${s}`),
+  }) });
+  assert.equal(p.ventana.__anyaOrden, undefined); // todavía no hay reproductor
+  p.avanzar();
+  for (const tipo of ["reproducir", "pausar", "siguiente", "anterior"]) p.ventana.__anyaOrden({ tipo });
+  p.ventana.__anyaOrden({ tipo: "ir_a", datos: { segundos: 30 } });
+  p.ventana.__anyaOrden({ tipo: "otra" });
+  assert.deepEqual(hecho, ["play", "pause", "siguiente", "anterior", "ir 30"]);
 });
