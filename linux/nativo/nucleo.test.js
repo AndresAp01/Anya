@@ -13,3 +13,12 @@ test("devuelve el título solo cuando cambia", () => {
 test("rechaza lo que no es un evento", () => {
   assert.throws(() => new Reproductor().aplicar('{"tipo":"abrir_archivo","datos":"/"}'));
 });
+
+test("cuenta su estado y filtra las órdenes", () => {
+  const r = new Reproductor();
+  r.aplicar('{"tipo":"estado","datos":"sonando"}');
+  assert.equal(JSON.parse(r.estado()).estado, "sonando");
+  assert.deepEqual(JSON.parse(r.orden('{"tipo":"pausar"}')), { tipo: "pausar" });
+  assert.equal(r.orden('{"tipo":"ir_a","datos":{"segundos":5}}'), null);
+  assert.equal(r.orden('{"tipo":"abrir_archivo"}'), null);
+});

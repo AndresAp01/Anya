@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs><filter id="luz" filterUnits="userSpaceOnUse" x="-64" y="-64" width="640" height="640" color-interpolation-filters="sRGB"><feOffset in="SourceAlpha" dx="4" dy="7" result="o"/><feGaussianBlur in="o" stdDeviation="1.2" result="ob"/><feComposite in="SourceAlpha" in2="ob" operator="out"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter><filter id="contra" filterUnits="userSpaceOnUse" x="-64" y="-64" width="640" height="640" color-interpolation-filters="sRGB"><feOffset in="SourceAlpha" dx="-3" dy="-5" result="o"/><feGaussianBlur in="o" stdDeviation="1.5" result="ob"/><feComposite in="SourceAlpha" in2="ob" operator="out"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter><filter id="resplandor" filterUnits="userSpaceOnUse" x="-64" y="-64" width="640" height="640" color-interpolation-filters="sRGB"><feOffset in="SourceAlpha" dx="0" dy="22" result="o"/><feGaussianBlur in="o" stdDeviation="12" result="ob"/><feComposite in="SourceAlpha" in2="ob" operator="out"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter><filter id="difuso" filterUnits="userSpaceOnUse" x="-64" y="-64" width="640" height="640" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="14"/><feColorMatrix type="saturate" values="1.5"/></filter><filter id="sombra" filterUnits="userSpaceOnUse" x="-64" y="-64" width="640" height="640" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="14"/></filter><clipPath id="baldosa"><rect x="16" y="16" width="480" height="480" rx="112"/></clipPath><linearGradient id="fb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123a5c" stop-opacity="1"/><stop offset="1" stop-color="#070d24" stop-opacity="1"/></linearGradient><radialGradient id="b1" gradientUnits="userSpaceOnUse" cx="120" cy="380" r="260"><stop offset="0" stop-color="#19e3c2" stop-opacity="0.95"/><stop offset="1" stop-color="#19e3c2" stop-opacity="0"/></radialGradient><radialGradient id="b2" gradientUnits="userSpaceOnUse" cx="390" cy="130" r="300"><stop offset="0" stop-color="#6f5cff" stop-opacity="1"/><stop offset="1" stop-color="#6f5cff" stop-opacity="0"/></radialGradient><radialGradient id="b3" gradientUnits="userSpaceOnUse" cx="300" cy="420" r="230"><stop offset="0" stop-color="#38a8ff" stop-opacity="0.6"/><stop offset="1" stop-color="#38a8ff" stop-opacity="0"/></radialGradient><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.85"/><stop offset="0.45" stop-color="#fff" stop-opacity="0.28"/><stop offset="1" stop-color="#fff" stop-opacity="0.5"/></linearGradient><mask id="mb0" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect x="75" y="208.0" width="58" height="96" rx="29" fill="#fff"/></mask><mask id="mb1" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect x="151" y="162.0" width="58" height="188" rx="29" fill="#fff"/></mask><mask id="mb2" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect x="227" y="106.0" width="58" height="300" rx="29" fill="#fff"/></mask><mask id="mb3" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect x="303" y="162.0" width="58" height="188" rx="29" fill="#fff"/></mask><mask id="mb4" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect x="379" y="208.0" width="58" height="96" rx="29" fill="#fff"/></mask><linearGradient id="canto" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.8"/><stop offset="0.35" stop-color="#fff" stop-opacity="0.08"/><stop offset="0.7" stop-color="#fff" stop-opacity="0.05"/><stop offset="1" stop-color="#fff" stop-opacity="0.5"/></linearGradient></defs>
+<g clip-path="url(#baldosa)">
+  <g id="fondo"><rect width="512" height="512" fill="url(#fb)"/><rect width="512" height="512" fill="url(#b1)"/><rect width="512" height="512" fill="url(#b2)"/><rect width="512" height="512" fill="url(#b3)"/></g>
+  <g transform="translate(0 16)" opacity="0.35"><g filter="url(#sombra)"><rect x="75" y="208.0" width="58" height="96" rx="29" fill="#fff"/></g></g>
+  <g mask="url(#mb0)">
+    <!-- refracción: el fondo, ampliado y desenfocado dentro de la pieza -->
+    <g filter="url(#difuso)"><use href="#fondo" transform="translate(104 256) scale(1.35) translate(-104 -256)"/></g>
+    <rect width="512" height="512" fill="url(#t)"/>
+    <g filter="url(#resplandor)" opacity=".55"><rect x="75" y="208.0" width="58" height="96" rx="29" fill="#fff"/></g>
+    <g filter="url(#contra)" opacity=".55"><rect x="75" y="208.0" width="58" height="96" rx="29" fill="#fff"/></g>
+    <g filter="url(#luz)" opacity=".95"><rect x="75" y="208.0" width="58" height="96" rx="29" fill="#fff"/></g>
+  </g>
+  <g transform="translate(0 16)" opacity="0.35"><g filter="url(#sombra)"><rect x="151" y="162.0" width="58" height="188" rx="29" fill="#fff"/></g></g>
+  <g mask="url(#mb1)">
+    <!-- refracción: el fondo, ampliado y desenfocado dentro de la pieza -->
+    <g filter="url(#difuso)"><use href="#fondo" transform="translate(180 256) scale(1.35) translate(-180 -256)"/></g>
+    <rect width="512" height="512" fill="url(#t)"/>
+    <g filter="url(#resplandor)" opacity=".55"><rect x="151" y="162.0" width="58" height="188" rx="29" fill="#fff"/></g>
+    <g filter="url(#contra)" opacity=".55"><rect x="151" y="162.0" width="58" height="188" rx="29" fill="#fff"/></g>
+    <g filter="url(#luz)" opacity=".95"><rect x="151" y="162.0" width="58" height="188" rx="29" fill="#fff"/></g>
+  </g>
+  <g transform="translate(0 16)" opacity="0.35"><g filter="url(#sombra)"><rect x="227" y="106.0" width="58" height="300" rx="29" fill="#fff"/></g></g>
+  <g mask="url(#mb2)">
+    <!-- refracción: el fondo, ampliado y desenfocado dentro de la pieza -->
+    <g filter="url(#difuso)"><use href="#fondo" transform="translate(256 256) scale(1.35) translate(-256 -256)"/></g>
+    <rect width="512" height="512" fill="url(#t)"/>
+    <g filter="url(#resplandor)" opacity=".55"><rect x="227" y="106.0" width="58" height="300" rx="29" fill="#fff"/></g>
+    <g filter="url(#contra)" opacity=".55"><rect x="227" y="106.0" width="58" height="300" rx="29" fill="#fff"/></g>
+    <g filter="url(#luz)" opacity=".95"><rect x="227" y="106.0" width="58" height="300" rx="29" fill="#fff"/></g>
+  </g>
+  <g transform="translate(0 16)" opacity="0.35"><g filter="url(#sombra)"><rect x="303" y="162.0" width="58" height="188" rx="29" fill="#fff"/></g></g>
+  <g mask="url(#mb3)">
+    <!-- refracción: el fondo, ampliado y desenfocado dentro de la pieza -->
+    <g filter="url(#difuso)"><use href="#fondo" transform="translate(332 256) scale(1.35) translate(-332 -256)"/></g>
+    <rect width="512" height="512" fill="url(#t)"/>
+    <g filter="url(#resplandor)" opacity=".55"><rect x="303" y="162.0" width="58" height="188" rx="29" fill="#fff"/></g>
+    <g filter="url(#contra)" opacity=".55"><rect x="303" y="162.0" width="58" height="188" rx="29" fill="#fff"/></g>
+    <g filter="url(#luz)" opacity=".95"><rect x="303" y="162.0" width="58" height="188" rx="29" fill="#fff"/></g>
+  </g>
+  <g transform="translate(0 16)" opacity="0.35"><g filter="url(#sombra)"><rect x="379" y="208.0" width="58" height="96" rx="29" fill="#fff"/></g></g>
+  <g mask="url(#mb4)">
+    <!-- refracción: el fondo, ampliado y desenfocado dentro de la pieza -->
+    <g filter="url(#difuso)"><use href="#fondo" transform="translate(408 256) scale(1.35) translate(-408 -256)"/></g>
+    <rect width="512" height="512" fill="url(#t)"/>
+    <g filter="url(#resplandor)" opacity=".55"><rect x="379" y="208.0" width="58" height="96" rx="29" fill="#fff"/></g>
+    <g filter="url(#contra)" opacity=".55"><rect x="379" y="208.0" width="58" height="96" rx="29" fill="#fff"/></g>
+    <g filter="url(#luz)" opacity=".95"><rect x="379" y="208.0" width="58" height="96" rx="29" fill="#fff"/></g>
+  </g>
+</g>
+<rect x="18" y="18" width="476" height="476" rx="110" fill="none" stroke="url(#canto)" stroke-width="4"/>
+</svg>

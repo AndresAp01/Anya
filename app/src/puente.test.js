@@ -10,6 +10,7 @@ const CANCION = {
   attributes: {
     name: "Uno", artistName: "Artista", albumName: "Álbum", durationInMillis: 200000,
     artwork: { url: "https://ejemplo/{w}x{h}.jpg" },
+    url: "https://music.apple.com/us/album/x/1?i=2",
   },
 };
 
@@ -47,6 +48,7 @@ function abrir(mk, { host = "music.apple.com", enMarco = false } = {}) {
   ventana.top = enMarco ? {} : ventana;
   vm.runInNewContext(PUENTE, ventana);
   return {
+    ventana,
     enviados,
     relojes,
     avanzar: () => [...relojes.values()].forEach((f) => f()),
@@ -65,10 +67,13 @@ test("cuenta el estado inicial al conectarse", () => {
   const { enviados } = conectado({ nowPlayingItem: CANCION, playbackState: 3, currentPlaybackTime: 12.7, volume: 0.5 });
   assert.deepEqual(enviados, [
     { tipo: "sesion", datos: { iniciada: true } },
-    { tipo: "pista", datos: { titulo: "Uno", artista: "Artista", album: "Álbum", portada: "https://ejemplo/{w}x{h}.jpg", duracion: 200 } },
+    { tipo: "pista", datos: { titulo: "Uno", artista: "Artista", album: "Álbum", portada: "https://ejemplo/{w}x{h}.jpg", duracion: 200, url: "https://music.apple.com/us/album/x/1?i=2" } },
     { tipo: "estado", datos: "pausado" },
     { tipo: "posicion", datos: { segundos: 12 } },
     { tipo: "volumen", datos: 0.5 },
+    { tipo: "aleatorio", datos: false },
+    { tipo: "repetir", datos: "no" },
+    { tipo: "cola", datos: [] },
   ]);
 });
 
@@ -79,7 +84,7 @@ test("espera a que exista el reproductor y después deja de preguntar", () => {
   assert.equal(p.enviados.length, 0);
   mk.actual = reproductor();
   p.avanzar();
-  assert.equal(p.enviados.length, 5);
+  assert.equal(p.enviados.length, 8);
   assert.equal(p.relojes.size, 0);
 });
 
@@ -118,4 +123,73 @@ test("no hace nada fuera de la página principal de Apple Music", () => {
     p.avanzar();
     assert.equal(p.enviados.length, 0);
   }
+});
+
+test("cumple las órdenes con el reproductor de Apple", () => {
+  const hecho = [];
+  const p = abrir({ actual: reproductor({
+    play: () => hecho.push("play"),
+    pause: () => hecho.push("pause"),
+    skipToNextItem: () => hecho.push("siguiente"),
+    skipToPreviousItem: () => hecho.push("anterior"),
+    seekToTime: (s) => hecho.push(`ir ${s}`),
+  }) });
+  assert.equal(p.ventana.__anyaOrden, undefined); // todavía no hay reproductor
+  p.avanzar();
+  for (const tipo of ["reproducir", "pausar", "siguiente", "anterior"]) p.ventana.__anyaOrden({ tipo });
+  p.ventana.__anyaOrden({ tipo: "ir_a", datos: { segundos: 30 } });
+  p.ventana.__anyaOrden({ tipo: "volumen", datos: { nivel: 0.4 } });
+  assert.equal(p.ventana.MusicKit.getInstance().volume, 0.4);
+  p.ventana.__anyaOrden({ tipo: "otra" });
+  assert.deepEqual(hecho, ["play", "pause", "siguiente", "anterior", "ir 30"]);
+});
+
+test("avisa del aleatorio y lo cambia", () => {
+  const { mk, ventana, vaciar, enviados } = conectado({ shuffleMode: 0 });
+  vaciar();
+  ventana.__anyaOrden({ tipo: "aleatorio", datos: { activo: true } });
+  assert.equal(mk.shuffleMode, 1);
+  mk.emitir("shuffleModeDidChange");
+  assert.deepEqual(enviados, [{ tipo: "aleatorio", datos: true }]);
+});
+
+test("avisa de cómo repite y lo cambia", () => {
+  const { mk, ventana, vaciar, enviados } = conectado({ repeatMode: 0 });
+  vaciar();
+  for (const [modo, numero] of [["una", 1], ["todo", 2], ["no", 0]]) {
+    ventana.__anyaOrden({ tipo: "repetir", datos: { modo } });
+    assert.equal(mk.repeatMode, numero);
+    mk.emitir("repeatModeDidChange");
+  }
+  assert.deepEqual(enviados.map((e) => e.datos), ["una", "todo", "no"]);
+});
+
+const enCola = (name) => ({ attributes: { name, artistName: "A" } });
+
+test("cuenta lo que viene después de la canción que suena y salta a ello", () => {
+  const saltos = [];
+  const items = ["Uno", "Dos", "Tres"].map(enCola);
+  const { mk, ventana, vaciar, enviados } = conectado({
+    queue: { items, position: 0 }, nowPlayingItemIndex: 0, changeToMediaAtIndex: (i) => saltos.push(i),
+  });
+  vaciar();
+  mk.emitir("queuePositionDidChange", { nowPlayingItemIndex: 1 });
+  assert.deepEqual(enviados, [{ tipo: "cola", datos: [{ indice: 2, titulo: "Tres", artista: "A" }] }]);
+  ventana.__anyaOrden({ tipo: "ir_a_cola", datos: { indice: 2 } });
+  assert.deepEqual(saltos, [2]);
+});
+
+test("de una cola muy larga solo cuenta las treinta siguientes", () => {
+  const items = Array.from({ length: 100 }, (_, i) => enCola(`C${i}`));
+  const { enviados } = conectado({ queue: { items, position: 4 }, nowPlayingItemIndex: 4 });
+  const cola = enviados.find((e) => e.tipo === "cola").datos;
+  assert.deepEqual([cola.length, cola[0].indice], [30, 5]);
+});
+
+test("una emisora en directo no se puede pausar: se detiene", () => {
+  const hecho = [];
+  const mk = { pause: () => hecho.push("pause"), stop: () => hecho.push("stop") };
+  const { ventana } = conectado({ ...mk, nowPlayingItem: { ...CANCION, isLiveRadioStation: true } });
+  ventana.__anyaOrden({ tipo: "pausar" });
+  assert.deepEqual(hecho, ["stop"]);
 });

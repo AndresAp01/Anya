@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-label="Arquitectura de Anya: ventana principal con la web de Apple y puente.js, núcleo en Rust, minirreproductor e integraciones">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-label="Arquitectura de Anya: ventana principal con la web de Apple y puente.js, núcleo en Rust, minirreproductor (en Linux) e integraciones; el mismo contrato con Tauri en Windows y Electron en Linux">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0b0f16"/>
-      <stop offset="1" stop-color="#141b26"/>
+      <stop offset="0" stop-color="#120d0b"/>
+      <stop offset="1" stop-color="#221914"/>
     </linearGradient>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0 0L10 5L0 10z" fill="#fa2d48"/>
+      <path d="M0 0L10 5L0 10z" fill="#e8934a"/>
     </marker>
     <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 0L10 5L0 10z" fill="#8b949e"/>
@@ -19,18 +19,18 @@
 
   <!-- Ventana principal -->
   <g filter="url(#shadow)">
-    <rect x="40" y="86" width="280" height="146" rx="14" fill="#101720" stroke="#ffffff" stroke-opacity="0.12"/>
+    <rect x="40" y="86" width="280" height="146" rx="14" fill="#1b1411" stroke="#ffffff" stroke-opacity="0.12"/>
   </g>
   <text x="60" y="118" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="16" font-weight="700" fill="#f0f6fc">Ventana principal</text>
   <text x="60" y="144" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13" fill="#8b949e">web de Apple + puente.js</text>
   <text x="60" y="164" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13" fill="#8b949e">precarga.js acelera la carga</text>
-  <rect x="60" y="184" width="92" height="24" rx="12" fill="#fa2d48" fill-opacity="0.14" stroke="#fa2d48" stroke-opacity="0.35"/>
-  <text x="106" y="200" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" font-weight="600" fill="#ff7b88">WebView2</text>
-  <text x="164" y="200" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" fill="#6e7681">solo dominios de Apple</text>
+  <rect x="60" y="184" width="140" height="24" rx="12" fill="#e8934a" fill-opacity="0.14" stroke="#e8934a" stroke-opacity="0.35"/>
+  <text x="130" y="200" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" font-weight="600" fill="#ffc078">WebView2 / Electron</text>
+  <text x="210" y="200" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" fill="#6e7681">solo Apple</text>
 
   <!-- Núcleo -->
   <g filter="url(#shadow)">
-    <rect x="378" y="86" width="170" height="146" rx="14" fill="#151d2a" stroke="#fa2d48" stroke-opacity="0.35"/>
+    <rect x="378" y="86" width="170" height="146" rx="14" fill="#251b15" stroke="#e8934a" stroke-opacity="0.35"/>
   </g>
   <text x="398" y="118" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="16" font-weight="700" fill="#f0f6fc">Núcleo</text>
   <text x="398" y="144" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13" fill="#8b949e">estado, reglas</text>
@@ -40,37 +40,38 @@
 
   <!-- Minirreproductor -->
   <g filter="url(#shadow)">
-    <rect x="620" y="52" width="240" height="94" rx="14" fill="#101720" stroke="#ffffff" stroke-opacity="0.12"/>
+    <rect x="620" y="52" width="240" height="94" rx="14" fill="#1b1411" stroke="#ffffff" stroke-opacity="0.12"/>
   </g>
   <text x="640" y="82" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="16" font-weight="700" fill="#f0f6fc">Minirreproductor</text>
-  <text x="640" y="106" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13" fill="#8b949e">HTML/TS sin framework</text>
-  <rect x="640" y="116" width="86" height="20" rx="10" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.1"/>
-  <text x="683" y="130" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="10.5" font-weight="600" fill="#8b949e">etapa 3</text>
+  <text x="640" y="106" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13" fill="#8b949e">HTML/JS · letra de LRCLIB</text>
+  <rect x="640" y="116" width="108" height="20" rx="10" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.1"/>
+  <text x="694" y="130" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11" font-weight="600" fill="#8b949e">hecho en Linux</text>
 
   <!-- Integraciones -->
   <g filter="url(#shadow)">
-    <rect x="620" y="182" width="240" height="150" rx="14" fill="#101720" stroke="#ffffff" stroke-opacity="0.12"/>
+    <rect x="620" y="182" width="240" height="150" rx="14" fill="#1b1411" stroke="#ffffff" stroke-opacity="0.12"/>
   </g>
   <text x="640" y="212" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="16" font-weight="700" fill="#f0f6fc">Integraciones</text>
-  <text x="640" y="238" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13" fill="#8b949e">teclas multimedia · bandeja</text>
-  <text x="640" y="258" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13" fill="#8b949e">notificaciones</text>
-  <text x="640" y="278" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13" fill="#8b949e">Discord · Last.fm</text>
+  <text x="640" y="238" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13" fill="#8b949e">bandeja: hecha en Linux</text>
+  <text x="640" y="258" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13" fill="#8b949e">teclas: barra en Linux · sin avisos</text>
+  <text x="640" y="278" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13" fill="#8b949e">Discord · Last.fm: después</text>
   <text x="640" y="306" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" fill="#6e7681">etapas 3 y 4</text>
 
   <!-- Flechas -->
-  <line x1="320" y1="132" x2="370" y2="132" stroke="#fa2d48" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="349" y="123" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11" font-weight="600" fill="#ff7b88">Evento</text>
+  <line x1="320" y1="132" x2="370" y2="132" stroke="#e8934a" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="349" y="123" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11" font-weight="600" fill="#ffc078">Evento</text>
 
   <line x1="378" y1="176" x2="328" y2="176" stroke="#8b949e" stroke-width="2" marker-end="url(#arrow-muted)"/>
   <text x="349" y="197" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11" font-weight="600" fill="#8b949e">Orden</text>
 
-  <line x1="620" y1="112" x2="556" y2="112" stroke="#8b949e" stroke-width="2" marker-end="url(#arrow-muted)"/>
-  <text x="588" y="102" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11" font-weight="600" fill="#8b949e">estado · órdenes</text>
+  <line x1="612" y1="112" x2="556" y2="112" marker-start="url(#arrow-muted)" stroke="#8b949e" stroke-width="2" marker-end="url(#arrow-muted)"/>
+  <text x="588" y="102" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11" font-weight="600" fill="#8b949e">estado</text>
+  <text x="588" y="129" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11" font-weight="600" fill="#8b949e">órdenes</text>
 
   <path d="M548 204 H578 V232 H612" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#arrow-muted)"/>
   <text x="584" y="196" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11" font-weight="600" fill="#8b949e">cambios</text>
 
   <!-- Nota inferior -->
-  <text x="450" y="380" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13.5" font-weight="600" fill="#c9d1d9">Contrato Evento / Orden: independiente de Tauri, WebView2 y la web de Apple.</text>
-  <text x="450" y="402" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" fill="#6e7681">docs/adr/0002-arquitectura.md</text>
+  <text x="450" y="380" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="13.5" font-weight="600" fill="#c9d1d9">Contrato Evento / Orden: el mismo con Tauri en Windows y Electron en Linux.</text>
+  <text x="450" y="402" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" font-size="11.5" fill="#6e7681">docs/adr/0002 · 0003 · 0004 · 0005</text>
 </svg>

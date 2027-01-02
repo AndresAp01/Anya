@@ -1,7 +1,7 @@
 // Lo que la web cuenta llega aquí antes que al núcleo. Solo se acepta del marco principal de
 // Apple Music, como hace `capabilities/web-de-apple.json` en Windows.
 
-const crearReceptor = (reproductor, ponerTitulo) => (urlDelMarco, esMarcoPrincipal, evento) => {
+const crearReceptor = (reproductor, ponerTitulo, alCambiar = () => {}) => (urlDelMarco, esMarcoPrincipal, evento) => {
   const url = URL.parse(urlDelMarco);
   if (!esMarcoPrincipal || url?.origin !== "https://music.apple.com") return false;
   let titulo;
@@ -11,6 +11,7 @@ const crearReceptor = (reproductor, ponerTitulo) => (urlDelMarco, esMarcoPrincip
     return false;
   }
   if (titulo !== null) ponerTitulo(titulo);
+  alCambiar();
   return true;
 };
 

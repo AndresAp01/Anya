@@ -37,3 +37,11 @@ test("descarta lo que el núcleo no entiende", () => {
   const recibir = crearReceptor({ aplicar: () => { throw new Error("no es un evento"); } }, () => {});
   assert.equal(recibir("https://music.apple.com/", true, { tipo: "abrir_archivo" }), false);
 });
+
+test("avisa de cada evento aceptado, cambie o no el título", () => {
+  let avisos = 0;
+  const recibir = crearReceptor({ aplicar: () => null }, () => {}, () => avisos++);
+  recibir("https://music.apple.com/", true, EVENTO);
+  recibir("https://ejemplo.net/", true, EVENTO);
+  assert.equal(avisos, 1);
+});

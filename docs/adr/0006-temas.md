@@ -1,4 +1,4 @@
-# ADR-0004: Temas
+# ADR-0006: Temas
 
 **Estado:** Aceptado (Patrick, 2026-12-30), solo colores.
 **Fecha:** 2026-12-30

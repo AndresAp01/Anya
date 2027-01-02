@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { esDeApple, puedeAbrirFuera, esFalloDeRed, permisoConcedido } = require("./navegacion");
+const { esDeApple, puedeAbrirFuera, esFalloDeRed, permisoConcedido, copiarEnlace } = require("./navegacion");
 
 test("solo acepta dominios de Apple por https", () => {
   const casos = [
@@ -41,4 +41,14 @@ test("la web puede copiar al portapapeles, pero no leerlo", () => {
   assert.equal(permisoConcedido("clipboard-sanitized-write", "https://music.apple.com/"), true);
   assert.equal(permisoConcedido("clipboard-read", "https://music.apple.com/"), false);
   assert.equal(permisoConcedido("clipboard-sanitized-write", "https://ejemplo.net/"), false);
+});
+
+test("solo copia enlaces de Apple", () => {
+  const copiados = [];
+  const portapapeles = { writeText: (t) => copiados.push(t) };
+  assert.equal(copiarEnlace({ pista: { url: "https://music.apple.com/x" } }, portapapeles), true);
+  for (const estado of [{ pista: null }, { pista: {} }, { pista: { url: "https://ejemplo.net/" } }]) {
+    assert.equal(copiarEnlace(estado, portapapeles), false);
+  }
+  assert.deepEqual(copiados, ["https://music.apple.com/x"]);
 });
