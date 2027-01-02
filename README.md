@@ -94,6 +94,7 @@ En ninguna vía se extrae audio ni se evita el DRM. Tampoco se copia el token de
 | `puente.js` | Traduce entre el reproductor de Apple y los mensajes de Anya | No toca el token ni hace peticiones propias |
 | `precarga.js` | Quita esperas al poner canciones ([rapidez.md](docs/rapidez.md)) | No lee el token ni pide canciones o licencias por su cuenta |
 | `linux/mini` (minirreproductor) | Dibuja el estado que recibe y envía órdenes | No habla con la web de Apple |
+| `linux/lib/letra.js` | Busca la letra en LRCLIB, solo con la letra abierta | No usa la sesión de Apple ni escribe en disco |
 
 El contrato que permite cambiar de motor o pasar a la API oficial sin rehacer lo demás:
 
@@ -212,11 +213,11 @@ Se abre desde el icono de la barra o con `Ctrl+M` en la ventana principal. Es un
 - **Letra sincronizada** (`L`): la línea que se canta queda centrada, grande, con brillo y las letras ondeando; un clic en una línea salta ahí. Sale de [LRCLIB](https://lrclib.net), así que faltan algunas canciones y otras vienen sin sincronizar ([ADR-0005](docs/adr/0005-letra.md)).
 - **Volumen** con la rueda del ratón o las flechas arriba y abajo.
 - **Extras** (`M`), plegados bajo una flecha: volumen, aleatorio, repetir, a continuación (`C`, las 30 canciones siguientes), copiar enlace y temporizador (`T`: 15, 30 o 60 minutos, o al terminar la canción).
-- **Modo compacto** (`K`): una franja de 360×112 con portada, título, artista, los tres botones y una línea de progreso.
+- **Modo compacto** (`K`): una franja de 360×112 con portada, título, artista, los tres botones y una línea de progreso. Sin letra, cola ni extras; el volumen sigue con la rueda o las flechas.
 - `Espacio` pausa o reanuda, las flechas izquierda y derecha saltan 5 s y `Esc` o `Ctrl+M` lo cierran.
 - En Hyprland flota, queda fijado encima y sin la barra de título de Omarchy, sin tocar tus archivos de configuración.
 - Usa los colores de tu tema de Omarchy y cambia con él; fuera de Omarchy, colores oscuros fijos. Respeta la preferencia de movimiento reducido.
-- Las animaciones cuestan. Con una maqueta a 200 Hz: cerca del 17 % de un núcleo sonando (medido antes de los extras y la letra), 14 % con la letra ondeando y 0 % en pausa.
+- Las animaciones cuestan. Con una maqueta a 200 Hz, antes de los extras y la letra: cerca del 17 % de un núcleo sonando y 0 % en pausa. Con la letra ondeando, 14 %.
 
 #### Icono
 
