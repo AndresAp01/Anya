@@ -1,14 +1,20 @@
 // La ventana del minirreproductor: la abre, le cuenta el estado y el tema, y pasa sus órdenes al
 // reproductor de Apple después de que `nucleo` las admita.
 
-const { app, BrowserWindow } = require("electron");
+const { app, BrowserWindow, clipboard } = require("electron");
 const { execFile } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 
+const { crearTemporizador } = require("./dormir");
+const { leerElegido, rutas } = require("./iconos");
+const { crearBuscador, crearSeguidor } = require("./letra");
+const { copiarEnlace } = require("./navegacion");
 const { leerColores } = require("./tema");
 
 const TITULO = "Anya mini";
+const ALTO = 540;
+const ALTO_COMPACTO = 112;
 const CARPETA = path.join(__dirname, "..", "mini");
 
 const estadoDeOmarchy = () => path.join(
@@ -20,6 +26,15 @@ const colores = () => {
   } catch {
     return leerColores(""); // fuera de Omarchy
   }
+};
+
+// Omarchy pone barra de título (`hyprbars`) a toda ventana flotante. Esta regla la quita solo al
+// minirreproductor. Se envía cada vez porque recargar la configuración la borra; con el mismo
+// nombre no se acumula.
+const quitarBarra = () => {
+  if (!process.env.HYPRLAND_INSTANCE_SIGNATURE) return;
+  execFile("hyprctl", ["eval", `hl.window_rule({ name = "anya-mini-sin-barra", match = { title = "^${TITULO}$" }, ["hyprbars:no_bar"] = true })`],
+    () => {}); // sin el complemento de las barras la regla no existe y no hay nada que quitar
 };
 
 // En Wayland una aplicación no puede pedir quedarse encima; Hyprland sí sabe fijar una ventana.
@@ -46,14 +61,35 @@ const vigilarTema = (alCambiar) => {
 
 const crearMini = (reproductor, ordenar) => {
   let ventana;
+  let compacto = false; // se recuerda entre aperturas
+  const buscarLetra = crearBuscador();
+  let letra; // el seguidor de la ventana abierta
 
   const enviar = (canal, datos) => ventana?.webContents.send(canal, datos);
-  const actualizar = () => ventana && enviar("estado", JSON.parse(reproductor.estado()));
+  const temporizador = crearTemporizador(() => {
+    const admitida = reproductor.orden(JSON.stringify({ tipo: "pausar" }));
+    if (admitida) ordenar(admitida);
+  }, (datos) => enviar("dormir", datos));
+  const actualizar = () => {
+    const estado = JSON.parse(reproductor.estado());
+    temporizador.estado(estado);
+    if (!ventana) return;
+    enviar("estado", estado);
+    letra.pista(estado.pista);
+  };
+
+  // La ventana no se puede redimensionar a mano; hay que permitirlo un momento para hacerlo aquí.
+  const tamano = () => ({ width: 360, height: compacto ? ALTO_COMPACTO : ALTO });
+  const ajustar = () => {
+    ventana.setResizable(true);
+    ventana.setContentSize(tamano().width, tamano().height);
+    ventana.setResizable(false);
+  };
 
   const abrir = () => {
+    quitarBarra();
     ventana = new BrowserWindow({
-      width: 360,
-      height: 540,
+      ...tamano(),
       useContentSize: true,
       frame: false,
       resizable: false,
@@ -63,16 +99,30 @@ const crearMini = (reproductor, ordenar) => {
       show: false,
       title: TITULO,
       backgroundColor: colores().fondo,
-      icon: path.join(__dirname, "..", "icono.png"),
+      icon: rutas(leerElegido(app.getPath("userData"))).grande,
       webPreferences: { preload: path.join(CARPETA, "preload.js"), sandbox: true, contextIsolation: true },
     });
     const web = ventana.webContents;
     let pendienteDeFijar;
+    letra = crearSeguidor(buscarLetra, (datos) => enviar("letra", datos));
     ventana.on("page-title-updated", (e) => e.preventDefault());
 
     web.ipc.on("listo", () => {
       enviar("colores", colores());
+      enviar("compacto", compacto);
+      enviar("dormir", temporizador.actual());
       actualizar();
+    });
+    web.ipc.on("ver-letra", (_, abierta) => letra.abrir(abierta === true));
+    web.ipc.on("compartir", () => {
+      if (copiarEnlace(JSON.parse(reproductor.estado()), clipboard)) enviar("copiado");
+    });
+    web.ipc.on("dormir", (_, modo) => temporizador.poner(modo));
+    web.ipc.on("compacto", (_, si) => {
+      compacto = si === true;
+      ajustar();
+      enviar("compacto", compacto);
+      actualizar(); // los textos se miden con el ancho nuevo, también en pausa
     });
     web.ipc.on("orden", (_, orden) => {
       const admitida = reproductor.orden(JSON.stringify(orden));
@@ -94,6 +144,7 @@ const crearMini = (reproductor, ordenar) => {
     ventana.on("closed", () => {
       dejarDeVigilar();
       clearTimeout(pendienteDeFijar);
+      letra.abrir(false); // una respuesta que llegue tarde no va a la ventana siguiente
       ventana = undefined;
     });
     ventana.once("ready-to-show", () => {

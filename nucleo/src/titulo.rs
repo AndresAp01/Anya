@@ -33,6 +33,7 @@ mod tests {
             album: "Álbum".into(),
             portada: None,
             duracion: 200.0,
+            url: None,
         })));
         assert_eq!(titulo(&r), "Uno · Artista");
         r.aplicar(Evento::Error { codigo: "X".into() });

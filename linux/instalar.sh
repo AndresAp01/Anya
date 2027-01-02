@@ -12,7 +12,7 @@ Type=Application
 Name=Anya
 Comment=Apple Music
 Exec="$PWD/node_modules/electron/dist/electron" "$PWD"
-Icon=$PWD/icono.png
+Icon=$PWD/iconos/brasa.png
 Categories=AudioVideo;Audio;Player;
 StartupWMClass=anya
 FIN

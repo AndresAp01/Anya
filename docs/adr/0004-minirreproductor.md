@@ -46,7 +46,15 @@ Una tarjeta vertical de 360×540, con todo centrado. *Rediseñada el 2027-01-02;
 
 **Consumo:** sonando, cerca del 17 % de un núcleo; en pausa, 0 % (medido a 200 Hz con una maqueta). Por eso las animaciones continuas avanzan a pocos pasos por segundo. La primera versión del rediseño gastaba el 81 %.
 
-Sin volumen, aleatorio ni cola en esta versión.
+## Extras (2027-01-02)
+
+- **Volumen:** rueda del ratón, flechas arriba y abajo, o la barra de los extras.
+- **Flecha de extras** (`M`): aleatorio, repetir, a continuación (`C`), copiar enlace y temporizador (`T`). Quedan plegados para que la tarjeta siga limpia.
+- **A continuación:** las 30 canciones siguientes; un clic salta a ella.
+- **Temporizador:** 15, 30 o 60 minutos, o al terminar la canción. Sigue contando con el minirreproductor cerrado. «Esta canción» también pausa si se cambia de canción a mano. En una emisora en directo, que no admite pausa, la detiene.
+- **Modo compacto** (`K`): franja de 360×112 con portada, título, artista, tres botones y una línea de progreso.
+
+El núcleo gana los eventos `aleatorio`, `repetir` y `cola`, las órdenes `volumen`, `aleatorio`, `repetir` e `ir_a_cola`, y el enlace de la pista. Windows comparte `puente.js` y `nucleo`, así que los recibe, pero no tiene minirreproductor y no se ha probado allí.
 
 ## Cómo funciona
 

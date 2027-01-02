@@ -49,8 +49,18 @@ svg { display: block; fill: currentColor; }
 #cerrar svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
 #cerrar:hover, #cerrar:focus-visible { opacity: 1; transform: scale(1.1); }
 
+#ver-letra {
+  position: absolute; top: 10px; left: 10px; z-index: 2; width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-content: center; opacity: .6;
+  background: color-mix(in srgb, var(--fondo) 65%, transparent);
+  transition: opacity .2s, transform .25s var(--rebote), background-color .3s, color .3s;
+}
+#ver-letra svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+#ver-letra:hover, #ver-letra:focus-visible { opacity: 1; transform: scale(1.1); }
+.con-letra #ver-letra { opacity: 1; background: var(--acento); color: var(--sobre-acento); }
+
 main {
-  position: relative; height: 100%; padding: 30px 28px 20px;
+  position: relative; height: 100%; padding: 46px 28px 4px;
   display: flex; flex-direction: column; align-items: center; text-align: center;
   animation: entrar .6s var(--suave) both;
 }
@@ -58,7 +68,7 @@ main {
 
 /* Portada: grande al sonar, se recoge en pausa y respira despacio. */
 #marco {
-  position: relative; width: 264px; height: 264px; flex: none; border-radius: 18px;
+  position: relative; width: 236px; height: 236px; flex: none; border-radius: 18px;
   transform: perspective(700px) rotateX(var(--giro-x, 0deg)) rotateY(var(--giro-y, 0deg)) scale(var(--talla));
   --talla: .86; box-shadow: 0 8px 22px rgb(0 0 0 / .28); overflow: hidden;
   -webkit-app-region: no-drag; /* para que sienta el ratón */
@@ -83,8 +93,29 @@ main {
 #vacio svg { width: 96px; height: 96px; opacity: .8; }
 .sin-portada #vacio { opacity: 1; }
 
+/* El volumen asoma sobre la portada al cambiarlo. */
+#aviso-volumen {
+  position: absolute; left: 50%; top: 44px; translate: -50% -6px; z-index: 3; opacity: 0; pointer-events: none;
+  display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 30px;
+  background: color-mix(in srgb, var(--fondo) 82%, transparent); box-shadow: 0 8px 24px rgb(0 0 0 / .35);
+  font-size: 12px; font-variant-numeric: tabular-nums; transition: opacity .25s, translate .3s var(--rebote);
+}
+#aviso-volumen.visible { opacity: 1; translate: -50% 0; }
+#aviso-volumen svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#aviso-volumen .nivel { width: 96px; height: 4px; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--texto) 20%, transparent); }
+#aviso-volumen i { display: block; height: 100%; background: var(--acento); transform-origin: left; transform: scaleX(var(--nivel, 0)); transition: transform .15s; }
+#aviso-volumen b { width: 44px; flex: none; text-align: right; font-weight: 600; white-space: nowrap; }
+
+#nota {
+  position: absolute; left: 50%; top: 44px; translate: -50% -6px; z-index: 3; opacity: 0; pointer-events: none;
+  padding: 8px 16px; border-radius: 30px; font-size: 12px; font-weight: 600; white-space: nowrap;
+  background: color-mix(in srgb, var(--fondo) 85%, transparent); box-shadow: 0 8px 24px rgb(0 0 0 / .35);
+  transition: opacity .25s, translate .3s var(--rebote);
+}
+#nota.visible { opacity: 1; translate: -50% 0; }
+
 /* Textos centrados; si no caben, se deslizan de lado a lado. */
-#textos { width: 100%; margin-top: 24px; }
+#textos { width: 100%; margin-top: 20px; }
 .linea { width: 100%; overflow: hidden; white-space: nowrap; }
 .linea span { display: inline-block; vertical-align: top; }
 .linea.larga { mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); text-align: left; }
@@ -139,7 +170,7 @@ main {
 .sonando #ecualizador i:nth-child(5) { animation-duration: .84s; animation-delay: -.1s; }
 @keyframes saltar { from { transform: scaleY(.22); } to { transform: scaleY(1); } }
 
-#botones { display: flex; align-items: center; justify-content: center; gap: 30px; margin-top: 14px; }
+#botones { display: flex; align-items: center; justify-content: center; gap: 30px; margin-top: 10px; flex: none; }
 .lado { width: 46px; height: 46px; border-radius: 50%; display: grid; place-content: center; transition: background-color .2s, transform .25s var(--rebote); }
 .lado svg { width: 28px; height: 28px; }
 .lado:hover:enabled { background: color-mix(in srgb, var(--texto) 12%, transparent); transform: scale(1.08); }
@@ -161,6 +192,128 @@ button:disabled { opacity: .35; box-shadow: none !important; }
   border: 2px solid transparent; border-top-color: var(--acento); animation: girar .8s linear infinite;
 }
 @keyframes girar { to { transform: rotate(1turn); } }
+
+#compacto {
+  position: absolute; top: 10px; right: 44px; z-index: 2; width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-content: center; opacity: .6;
+  background: color-mix(in srgb, var(--fondo) 65%, transparent); transition: opacity .2s, transform .25s var(--rebote);
+}
+#compacto svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#compacto:hover, #compacto:focus-visible { opacity: 1; transform: scale(1.1); }
+#compacto .agrandar, .compacto #compacto .encoger { display: none; }
+.compacto #compacto .agrandar { display: block; }
+
+/* Modo compacto: portada, textos y tres botones en una franja; la barra queda como una línea. */
+.compacto main {
+  display: grid; grid-template-columns: 88px 1fr; grid-template-rows: auto auto auto; column-gap: 14px;
+  align-content: center; justify-items: start; padding: 0 14px; text-align: left;
+}
+.compacto #marco { grid-area: 1 / 1 / 4 / 2; width: 88px; height: 88px; border-radius: 12px; --talla: 1; animation: none; }
+.compacto #textos { grid-area: 1 / 2; margin: 0; min-width: 0; padding-right: 52px; }
+.compacto #titulo { font-size: 14px; line-height: 19px; }
+.compacto #artista { font-size: 12px; line-height: 16px; }
+.compacto .linea.larga { text-align: left; }
+.compacto #botones { grid-area: 2 / 2; margin-top: 8px; gap: 10px; }
+.compacto .lado { width: 32px; height: 32px; }
+.compacto .lado svg { width: 20px; height: 20px; }
+.compacto #alternar { width: 38px; height: 38px; box-shadow: none; }
+.compacto #alternar svg { inset: 9px; width: 20px; height: 20px; }
+.compacto #progreso { position: absolute; left: 0; right: 0; bottom: -7px; margin: 0; width: 100%; }
+.compacto #album, .compacto #tiempos, .compacto #mas, .compacto #extras, .compacto #ver-letra, .compacto #letra, .compacto #cola { display: none; }
+.compacto #cerrar, .compacto #compacto { top: 8px; width: 22px; height: 22px; }
+.compacto #cerrar { right: 8px; }
+.compacto #compacto { right: 34px; }
+.compacto #aviso-volumen, .compacto #nota { top: 34px; }
+
+/* Vista de letra: la portada se recoge y los versos ocupan su sitio. */
+#marco { transition: transform .5s var(--rebote), box-shadow .7s var(--suave), height .5s var(--suave), width .5s var(--suave), opacity .3s; }
+#textos { transition: margin-top .5s var(--suave); }
+.con-panel #marco { height: 0; opacity: 0; pointer-events: none; animation: none; }
+.con-panel main { padding-top: 42px; }
+.con-panel #textos { margin-top: 0; padding: 0 30px; }
+.con-panel #titulo { font-size: 15px; line-height: 20px; }
+.con-panel #artista { font-size: 12px; line-height: 17px; }
+.con-panel #album { display: none; }
+
+#letra, #cola { display: none; }
+.con-letra #letra, .con-cola #cola {
+  display: block; flex: 1; min-height: 0; width: 100%; margin: 8px 0; overflow-y: auto; scrollbar-width: none;
+  -webkit-app-region: no-drag; animation: entrar .5s var(--suave) both;
+  mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+}
+.con-cola #cola { mask-image: linear-gradient(to bottom, #000 82%, transparent); }
+#cola h2 { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .6; padding: 6px 0; }
+#siguientes { list-style: none; display: flex; flex-direction: column; gap: 2px; padding-bottom: 24px; }
+#siguientes button { display: block; width: 100%; padding: 6px 12px; border-radius: 10px; text-align: left; transition: background-color .2s; }
+#siguientes button:hover { background: color-mix(in srgb, var(--texto) 10%, transparent); }
+#siguientes span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; font-weight: 600; line-height: 18px; }
+#siguientes span + span { font-size: 11px; font-weight: 500; opacity: .6; }
+#siguientes p { font-size: 13px; opacity: .6; padding-top: 14px; }
+#versos { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 150px 0; }
+#versos > * {
+  display: block; width: 100%; padding: 2px 10px; font-size: 16px; font-weight: 600; line-height: 22px;
+  text-align: center; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+#versos button { opacity: .36; transform: scale(.92); transition: opacity .35s, transform .4s var(--rebote), color .35s; }
+#versos button:hover { opacity: .8; }
+#versos button.pasada { opacity: .24; }
+/* La que se canta: grande, encendida y con las letras meciéndose una tras otra. */
+#versos button.ahora {
+  opacity: 1; transform: none; font-size: 23px; line-height: 32px; font-weight: 800; padding-block: 8px;
+  color: color-mix(in srgb, var(--acento) 30%, var(--texto));
+  text-shadow: 0 0 10px color-mix(in srgb, var(--acento) 90%, transparent), 0 0 26px color-mix(in srgb, var(--acento) 60%, transparent);
+  animation: encender .55s var(--rebote);
+}
+@keyframes encender { from { opacity: .4; scale: .82; } }
+#versos .palabra { display: inline-block; white-space: nowrap; }
+#versos .larguisima { display: inline; white-space: normal; }
+#versos .letra { display: inline-block; }
+#versos .larguisima .letra { display: inline; }
+/* Solo se mueven (`translate`), cada una en su capa: el brillo no se vuelve a dibujar en cada paso. */
+.sonando #versos .letra { will-change: translate; animation: ola 1.8s steps(8) calc(var(--i) * 55ms - 4s) infinite; }
+@keyframes ola {
+  0%, 50%, 100% { translate: 0 0; }
+  15% { translate: 0 -5px; }
+  32% { translate: 0 2px; }
+}
+#versos p { font-size: 14px; font-weight: 500; opacity: .85; }
+#versos p.aviso { font-size: 14px; opacity: .6; }
+#versos p.credito { font-size: 11px; opacity: .4; margin-top: 10px; }
+/* Sin sincronizar o con un solo aviso no hace falta tanto margen para centrar. */
+#versos.quieta { padding: 40px 0; }
+
+/* Extras: una flecha los despliega y la portada les hace sitio. */
+#mas { flex: none; width: 60px; height: 20px; margin-top: 2px; display: grid; place-content: center; opacity: .5; transition: opacity .2s; }
+#mas:hover, #mas:focus-visible { opacity: 1; }
+#mas svg, .extra svg, #fila-volumen svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#mas svg { width: 20px; height: 20px; transition: transform .35s var(--rebote); }
+.con-extras #mas svg { transform: rotate(180deg); }
+#extras { width: 100%; flex: none; display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .45s var(--suave), opacity .3s; }
+.con-extras #extras { grid-template-rows: 1fr; opacity: 1; }
+#extras .dentro { min-height: 0; overflow: hidden; }
+#fila-volumen { display: flex; align-items: center; gap: 10px; padding: 6px 8px 4px; }
+#fila-volumen svg { width: 18px; height: 18px; opacity: .7; }
+#nivel { flex: 1; height: 16px; appearance: none; background: transparent; cursor: pointer; }
+#nivel::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(to right, var(--acento) var(--lleno, 100%), color-mix(in srgb, var(--texto) 18%, transparent) 0); }
+#nivel::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; margin-top: -4px; border-radius: 50%; background: var(--texto); }
+#acciones { display: flex; justify-content: center; gap: 12px; padding: 4px 0 6px; }
+.extra { position: relative; width: 40px; height: 36px; border-radius: 12px; display: grid; place-content: center; transition: background-color .2s, color .2s, transform .25s var(--rebote); }
+.extra svg { width: 20px; height: 20px; }
+.extra:hover:enabled { background: color-mix(in srgb, var(--texto) 12%, transparent); }
+.extra:active:enabled { transform: scale(.88); }
+.extra[aria-pressed="true"] { color: var(--acento); background: color-mix(in srgb, var(--acento) 16%, transparent); }
+#repetir .uno { display: none; }
+#repetir[data-modo="una"] .uno { display: block; }
+#quedan { position: absolute; right: 1px; bottom: 0; font-size: 9px; font-weight: 700; }
+#dormir-opciones { display: flex; justify-content: center; gap: 4px; padding: 0 0 6px; }
+#dormir-opciones[hidden] { display: none; }
+#dormir-opciones button { padding: 4px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; background: color-mix(in srgb, var(--texto) 10%, transparent); }
+#dormir-opciones button:hover { background: color-mix(in srgb, var(--texto) 20%, transparent); }
+#dormir-opciones button[aria-pressed="true"] { background: var(--acento); color: var(--sobre-acento); }
+.con-extras #marco { width: 156px; height: 156px; }
+.con-extras.con-panel #marco { width: 236px; height: 0; }
+.con-extras #textos { margin-top: 14px; }
+.con-extras.con-panel #textos { margin-top: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }

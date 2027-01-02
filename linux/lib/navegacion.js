@@ -19,4 +19,12 @@ const esFalloDeRed = (codigo, esMarcoPrincipal) => esMarcoPrincipal && codigo !=
 const PERMISOS = ["mediaKeySystem", "fullscreen", "clipboard-sanitized-write"];
 const permisoConcedido = (permiso, url) => PERMISOS.includes(permiso) && esDeApple(url);
 
-module.exports = { esDeApple, puedeAbrirFuera, esFalloDeRed, permisoConcedido };
+// Copia la página de la canción que suena. El enlace viene de la web: solo vale si es de Apple.
+const copiarEnlace = (estado, portapapeles) => {
+  const url = estado.pista?.url;
+  if (!esDeApple(url)) return false;
+  portapapeles.writeText(url);
+  return true;
+};
+
+module.exports = { copiarEnlace, esDeApple, puedeAbrirFuera, esFalloDeRed, permisoConcedido };
