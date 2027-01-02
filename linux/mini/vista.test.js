@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { vista, reloj, crearArrastre } = require("./vista");
+const { vista, reloj, crearArrastre, tiempoEstimado, lineaActual } = require("./vista");
 
 const PISTA = { titulo: "Uno", artista: "Artista", album: "A", portada: "https://is1-ssl.mzstatic.com/x/{w}x{h}bb.{f}", duracion: 200 };
 const ESTADO = { sesion_iniciada: true, pista: PISTA, estado: "sonando", posicion: 72, volumen: 1, error: null };
@@ -76,4 +76,17 @@ test("si cambia la canción a medio arrastre, no salta en la nueva", () => {
   arrastre.mover("Dos"); // el siguiente arrastre ya vale
   arrastre.cambiar(30, "Dos");
   assert.deepEqual(saltos, [30]);
+});
+
+test("estima el segundo entre un aviso y el siguiente", () => {
+  assert.equal(tiempoEstimado(10, 1000, 1500, true), 10.5);
+  assert.equal(tiempoEstimado(10, 1000, 9000, true), 11); // sin avisos no se adelanta más
+  assert.equal(tiempoEstimado(10, 1000, 9000, false), 10);
+});
+
+test("halla la línea que suena", () => {
+  const lineas = [{ t: 5 }, { t: 10 }, { t: 20 }];
+  assert.equal(lineaActual(lineas, 0), -1);
+  assert.equal(lineaActual(lineas, 10), 1);
+  assert.equal(lineaActual(lineas, 99), 2);
 });

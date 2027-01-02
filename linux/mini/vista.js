@@ -47,6 +47,14 @@
     };
   };
 
-  if (typeof module === "object") module.exports = { vista, reloj, crearArrastre };
-  else Object.assign(window, { vista, reloj, crearArrastre });
+  // Los avisos llegan en segundos enteros; entre uno y otro se cuenta el tiempo, sin pasar del
+  // siguiente.
+  const tiempoEstimado = (posicion, desde, ahora, sonando) =>
+    posicion + (sonando ? Math.min(1, (ahora - desde) / 1000) : 0);
+
+  const lineaActual = (lineas, segundos) => lineas.findLastIndex((l) => l.t <= segundos);
+
+  const api = { vista, reloj, crearArrastre, tiempoEstimado, lineaActual };
+  if (typeof module === "object") module.exports = api;
+  else Object.assign(window, api);
 })();
