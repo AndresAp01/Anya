@@ -236,6 +236,8 @@ button:disabled { opacity: .35; box-shadow: none !important; }
 .extra:hover:enabled { background: color-mix(in srgb, var(--texto) 12%, transparent); }
 .extra:active:enabled { transform: scale(.88); }
 .extra[aria-pressed="true"] { color: var(--acento); background: color-mix(in srgb, var(--acento) 16%, transparent); }
+#repetir .uno { display: none; }
+#repetir[data-modo="una"] .uno { display: block; }
 .con-extras #marco { width: 176px; height: 176px; }
 .con-extras.con-letra #marco { width: 252px; height: 0; }
 .con-extras #textos { margin-top: 14px; }

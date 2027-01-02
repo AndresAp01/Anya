@@ -71,6 +71,7 @@ test("cuenta el estado inicial al conectarse", () => {
     { tipo: "posicion", datos: { segundos: 12 } },
     { tipo: "volumen", datos: 0.5 },
     { tipo: "aleatorio", datos: false },
+    { tipo: "repetir", datos: "no" },
   ]);
 });
 
@@ -81,7 +82,7 @@ test("espera a que exista el reproductor y después deja de preguntar", () => {
   assert.equal(p.enviados.length, 0);
   mk.actual = reproductor();
   p.avanzar();
-  assert.equal(p.enviados.length, 6);
+  assert.equal(p.enviados.length, 7);
   assert.equal(p.relojes.size, 0);
 });
 
@@ -148,4 +149,15 @@ test("avisa del aleatorio y lo cambia", () => {
   assert.equal(mk.shuffleMode, 1);
   mk.emitir("shuffleModeDidChange");
   assert.deepEqual(enviados, [{ tipo: "aleatorio", datos: true }]);
+});
+
+test("avisa de cómo repite y lo cambia", () => {
+  const { mk, ventana, vaciar, enviados } = conectado({ repeatMode: 0 });
+  vaciar();
+  for (const [modo, numero] of [["una", 1], ["todo", 2], ["no", 0]]) {
+    ventana.__anyaOrden({ tipo: "repetir", datos: { modo } });
+    assert.equal(mk.repeatMode, numero);
+    mk.emitir("repeatModeDidChange");
+  }
+  assert.deepEqual(enviados.map((e) => e.datos), ["una", "todo", "no"]);
 });

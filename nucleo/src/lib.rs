@@ -14,6 +14,7 @@ pub enum Evento {
     Posicion { segundos: f64 },
     Volumen(f32),
     Aleatorio(bool),
+    Repetir(Repetir),
     Error { codigo: String },
 }
 
@@ -38,6 +39,15 @@ pub enum EstadoReproduccion {
     Pausado,
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Repetir {
+    #[default]
+    No,
+    Una,
+    Todo,
+}
+
 /// Lo que Anya pide al motor web.
 #[derive(Debug, Clone, Copy, PartialEq, Deserialize, Serialize)]
 #[serde(tag = "tipo", content = "datos", rename_all = "snake_case")]
@@ -50,6 +60,7 @@ pub enum Orden {
     /// De 0 a 1.
     Volumen { nivel: f32 },
     Aleatorio { activo: bool },
+    Repetir { modo: Repetir },
 }
 
 /// Lo último que se sabe del reproductor.
@@ -62,6 +73,7 @@ pub struct Reproductor {
     pub posicion: f64,
     pub volumen: Option<f32>,
     pub aleatorio: bool,
+    pub repetir: Repetir,
     pub error: Option<String>,
 }
 
@@ -101,6 +113,7 @@ impl Reproductor {
             }
             Evento::Error { codigo } => self.error = Some(codigo),
             Evento::Aleatorio(activo) => self.aleatorio = activo,
+            Evento::Repetir(modo) => self.repetir = modo,
             // La misma pista otra vez, o números que no pueden ser.
             Evento::Pista(_) | Evento::Posicion { .. } | Evento::Volumen(_) => {}
         }
@@ -211,6 +224,16 @@ mod tests {
         assert!(r.aleatorio);
         let leer = serde_json::from_str::<Orden>(r#"{"tipo":"aleatorio","datos":{"activo":false}}"#);
         assert_eq!(leer.unwrap(), Orden::Aleatorio { activo: false });
+    }
+
+    #[test]
+    fn guarda_como_repite() {
+        let mut r = Reproductor::default();
+        let leer = |m: &str| serde_json::from_str::<Evento>(m).unwrap();
+        assert!(r.aplicar(leer(r#"{"tipo":"repetir","datos":"una"}"#)));
+        assert_eq!(r.repetir, Repetir::Una);
+        let orden = serde_json::from_str::<Orden>(r#"{"tipo":"repetir","datos":{"modo":"todo"}}"#);
+        assert_eq!(orden.unwrap(), Orden::Repetir { modo: Repetir::Todo });
     }
 
     #[test]

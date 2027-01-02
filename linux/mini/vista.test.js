@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { vista, reloj, crearArrastre, tiempoEstimado, lineaActual, subirVolumen } = require("./vista");
+const { vista, reloj, crearArrastre, tiempoEstimado, lineaActual, subirVolumen, siguienteRepeticion } = require("./vista");
 
 const PISTA = { titulo: "Uno", artista: "Artista", album: "A", portada: "https://is1-ssl.mzstatic.com/x/{w}x{h}bb.{f}", duracion: 200 };
 const ESTADO = { sesion_iniciada: true, pista: PISTA, estado: "sonando", posicion: 72, volumen: 1, error: null };
@@ -8,7 +8,7 @@ const ESTADO = { sesion_iniciada: true, pista: PISTA, estado: "sonando", posicio
 test("dibuja la canción que suena", () => {
   assert.deepEqual(vista(ESTADO), {
     titulo: "Uno", artista: "Artista", album: "A", portada: "https://is1-ssl.mzstatic.com/x/640x640bb.jpg",
-    sonando: true, cargando: false, enVivo: false, posicion: 72, duracion: 200, activa: true, volumen: 1, aleatorio: false,
+    sonando: true, cargando: false, enVivo: false, posicion: 72, duracion: 200, activa: true, volumen: 1, aleatorio: false, repetir: "no",
   });
 });
 
@@ -110,4 +110,8 @@ test("sube y baja el volumen de cinco en cinco sin salirse", () => {
 test("pasa el volumen, o nada si aún no se sabe", () => {
   assert.equal(vista({ estado: "pausado", volumen: 0.3 }).volumen, 0.3);
   assert.equal(vista({ estado: "pausado", volumen: null }).volumen, null);
+});
+
+test("el botón de repetir va de nada a todo, a una y vuelta", () => {
+  assert.deepEqual(["no", "todo", "una"].map(siguienteRepeticion), ["todo", "una", "no"]);
 });

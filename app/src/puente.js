@@ -10,6 +10,9 @@
     6: "cargando", 8: "cargando", 9: "cargando", // buscando, esperando y sin datos
   };
 
+  // En el orden de MusicKit.PlayerRepeatMode.
+  const REPETIR = ["no", "una", "todo"];
+
   const ultimos = {};
   const enviar = (tipo, datos) => {
     const clave = JSON.stringify(datos);
@@ -36,6 +39,7 @@
     ir_a: (mk, { segundos }) => mk.seekToTime(segundos),
     volumen: (mk, { nivel }) => { mk.volume = nivel; },
     aleatorio: (mk, { activo }) => { mk.shuffleMode = activo ? 1 : 0; },
+    repetir: (mk, { modo }) => { mk.repeatMode = REPETIR.indexOf(modo); },
   };
 
   const conectar = (mk) => {
@@ -48,6 +52,7 @@
         enviar("posicion", { segundos: Math.floor(Number(mk.currentPlaybackTime) || 0) }),
       playbackVolumeDidChange: () => enviar("volumen", Number(mk.volume)),
       shuffleModeDidChange: () => enviar("aleatorio", mk.shuffleMode === 1),
+      repeatModeDidChange: () => enviar("repetir", REPETIR[mk.repeatMode] ?? "no"),
     };
     for (const [nombre, avisar] of Object.entries(avisos)) {
       mk.addEventListener(nombre, avisar);

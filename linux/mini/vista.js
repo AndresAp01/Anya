@@ -7,7 +7,7 @@
     return url?.protocol === "https:" && url.hostname.endsWith(".mzstatic.com") ? url.href : null;
   };
 
-  const vista = ({ sesion_iniciada, pista, estado, posicion, volumen, aleatorio }) => ({
+  const vista = ({ sesion_iniciada, pista, estado, posicion, volumen, aleatorio, repetir }) => ({
     titulo: pista?.titulo ?? (sesion_iniciada === false ? "Inicia sesión en Anya" : "Nada sonando"),
     artista: pista?.artista ?? "",
     album: pista?.album ?? "",
@@ -20,6 +20,7 @@
     activa: !!pista,
     volumen: volumen ?? null,
     aleatorio: aleatorio === true,
+    repetir: repetir ?? "no",
   });
 
   const reloj = (segundos) => {
@@ -59,7 +60,9 @@
   // Cinco puntos por paso, sin arrastrar los decimales de la suma.
   const subirVolumen = (nivel, pasos) => Math.min(1, Math.max(0, Math.round(nivel * 20 + pasos) / 20));
 
-  const api = { vista, reloj, crearArrastre, tiempoEstimado, lineaActual, subirVolumen };
+  const siguienteRepeticion = (modo) => ({ no: "todo", todo: "una", una: "no" })[modo];
+
+  const api = { vista, reloj, crearArrastre, tiempoEstimado, lineaActual, subirVolumen, siguienteRepeticion };
   if (typeof module === "object") module.exports = api;
   else Object.assign(window, api);
 })();

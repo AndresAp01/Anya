@@ -200,6 +200,8 @@ const alternarExtras = () => {
 $("mas").onclick = alternarExtras;
 $("aleatorio").onclick = () => window.anya.ordenar("aleatorio", { activo: $("aleatorio").getAttribute("aria-pressed") !== "true" });
 
+$("repetir").onclick = () => window.anya.ordenar("repetir", { modo: window.siguienteRepeticion($("repetir").dataset.modo) });
+
 window.anya.alEstado((estado) => {
   const v = window.vista(estado);
   document.body.classList.toggle("vacio", !v.activa);
@@ -223,7 +225,10 @@ window.anya.alEstado((estado) => {
   volumen = v.volumen;
   if (volumen !== null && pedido === null) pintarVolumen(volumen);
   $("aleatorio").setAttribute("aria-pressed", v.aleatorio);
-  for (const id of ["nivel", "aleatorio"]) $(id).disabled = volumen === null;
+  $("repetir").dataset.modo = v.repetir;
+  $("repetir").setAttribute("aria-pressed", v.repetir !== "no");
+  $("repetir").title = { no: "Repetir", todo: "Repitiendo todo", una: "Repitiendo una" }[v.repetir];
+  for (const id of ["nivel", "aleatorio", "repetir"]) $(id).disabled = volumen === null;
 
   $("alternar").title = v.sonando ? "Pausar" : "Reproducir";
   $("alternar").setAttribute("aria-label", $("alternar").title);
