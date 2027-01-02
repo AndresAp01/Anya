@@ -44,7 +44,8 @@
   // Las órdenes de `nucleo` (`Orden`), con las mismas funciones que usan los botones de la web.
   const ORDENES = {
     reproducir: (mk) => mk.play(),
-    pausar: (mk) => mk.pause(),
+    // Las emisoras en directo no admiten pausa.
+    pausar: (mk) => (mk.nowPlayingItem?.isLiveRadioStation ? mk.stop() : mk.pause()),
     siguiente: (mk) => mk.skipToNextItem(),
     anterior: (mk) => mk.skipToPreviousItem(),
     ir_a: (mk, { segundos }) => mk.seekToTime(segundos),

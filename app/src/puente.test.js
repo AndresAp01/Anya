@@ -185,3 +185,11 @@ test("de una cola muy larga solo cuenta las treinta siguientes", () => {
   const cola = enviados.find((e) => e.tipo === "cola").datos;
   assert.deepEqual([cola.length, cola[0].indice], [30, 5]);
 });
+
+test("una emisora en directo no se puede pausar: se detiene", () => {
+  const hecho = [];
+  const mk = { pause: () => hecho.push("pause"), stop: () => hecho.push("stop") };
+  const { ventana } = conectado({ ...mk, nowPlayingItem: { ...CANCION, isLiveRadioStation: true } });
+  ventana.__anyaOrden({ tipo: "pausar" });
+  assert.deepEqual(hecho, ["stop"]);
+});

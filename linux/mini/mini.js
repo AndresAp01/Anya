@@ -159,18 +159,19 @@ $("ver-letra").onclick = () => alternarPanel("letra");
 $("ver-cola").onclick = () => alternarPanel("cola");
 
 let colaPintada;
-const pintarCola = (cola) => {
-  const clave = JSON.stringify(cola);
+const pintarCola = (cola, repetir) => {
+  const clave = JSON.stringify([cola, repetir]);
   if (clave === colaPintada) return;
   colaPintada = clave;
   $("siguientes").replaceChildren(...(cola.length ? cola.map(({ indice, titulo, artista }) => {
     const boton = document.createElement("button");
     boton.append(elemento("span", titulo), elemento("span", artista));
-    boton.onclick = () => window.anya.ordenar("ir_a_cola", { indice });
+    // El segundo clic de un doble clic caería sobre la lista ya cambiada.
+    boton.onclick = (e) => e.detail < 2 && window.anya.ordenar("ir_a_cola", { indice });
     const fila = document.createElement("li");
     fila.append(boton);
     return fila;
-  }) : [elemento("p", "No hay más canciones en la cola")]));
+  }) : [elemento("p", repetir === "todo" ? "Después vuelve a empezar" : "No hay más canciones en la cola")]));
 };
 // Un clic no deja el foco en el botón: si no, `Espacio` lo volvería a pulsar en vez de pausar. Con
 // `Tab` se sigue llegando a todos.
@@ -200,10 +201,16 @@ const pintarVolumen = (nivel) => {
   $("aviso-volumen").style.setProperty("--nivel", nivel);
   $("aviso-volumen").querySelector("b").textContent = `${Math.round(nivel * 100)} %`;
 };
+const rueda = window.crearRueda();
 document.addEventListener("wheel", (e) => {
   if (!e.deltaY || e.target.closest("#letra, #cola")) return;
-  moverVolumen(e.deltaY < 0 ? 1 : -1);
+  const paso = rueda(e.deltaY);
+  if (paso) moverVolumen(paso);
 });
+// Tras usar una barra con el ratón, las flechas vuelven a ser las de siempre. Con `Tab` no cambia.
+for (const id of ["barra", "nivel"]) {
+  $(id).addEventListener("pointerup", () => setTimeout(() => $(id).blur()));
+}
 
 $("nivel").oninput = () => {
   pedido = $("nivel").valueAsNumber;
@@ -218,6 +225,7 @@ const alternarExtras = () => {
   const abiertos = document.body.classList.toggle("con-extras");
   $("mas").setAttribute("aria-expanded", abiertos);
   $("extras").inert = !abiertos;
+  if (!abiertos && !$("dormir-opciones").hidden) alternarDormir();
 };
 $("mas").onclick = alternarExtras;
 $("aleatorio").onclick = () => window.anya.ordenar("aleatorio", { activo: $("aleatorio").getAttribute("aria-pressed") !== "true" });
@@ -292,7 +300,7 @@ window.anya.alEstado((estado) => {
     $("textos").classList.add("cambia");
   }
   ponerPortada(v.portada);
-  pintarCola(v.cola);
+  pintarCola(v.cola, v.repetir);
   $("compartir").disabled = !v.compartible;
   volumen = v.volumen;
   if (volumen !== null && pedido === null) pintarVolumen(volumen);
@@ -300,7 +308,9 @@ window.anya.alEstado((estado) => {
   $("repetir").dataset.modo = v.repetir;
   $("repetir").setAttribute("aria-pressed", v.repetir !== "no");
   $("repetir").title = { no: "Repetir", todo: "Repitiendo todo", una: "Repitiendo una" }[v.repetir];
-  for (const id of ["nivel", "aleatorio", "repetir"]) $(id).disabled = volumen === null;
+  $("nivel").disabled = volumen === null;
+  // Las emisoras en directo no hacen caso a estos dos.
+  for (const id of ["aleatorio", "repetir"]) $(id).disabled = volumen === null || v.enVivo;
 
   $("alternar").title = v.sonando ? "Pausar" : "Reproducir";
   $("alternar").setAttribute("aria-label", $("alternar").title);

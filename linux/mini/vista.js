@@ -64,7 +64,21 @@
 
   const siguienteRepeticion = (modo) => ({ no: "todo", todo: "una", una: "no" })[modo];
 
-  const api = { vista, reloj, crearArrastre, tiempoEstimado, lineaActual, subirVolumen, siguienteRepeticion };
+  // Un ratón manda saltos grandes, uno por muesca; un panel táctil, muchos pequeños. Devuelve el
+  // paso de volumen que toca: 1, -1 o 0.
+  const crearRueda = () => {
+    let acumulado = 0;
+    return (delta) => {
+      if (Math.sign(delta) !== Math.sign(acumulado)) acumulado = 0;
+      acumulado += delta;
+      if (Math.abs(acumulado) < 50) return 0;
+      const paso = acumulado < 0 ? 1 : -1;
+      acumulado = 0;
+      return paso;
+    };
+  };
+
+  const api = { crearRueda, vista, reloj, crearArrastre, tiempoEstimado, lineaActual, subirVolumen, siguienteRepeticion };
   if (typeof module === "object") module.exports = api;
   else Object.assign(window, api);
 })();

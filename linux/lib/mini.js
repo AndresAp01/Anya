@@ -122,6 +122,7 @@ const crearMini = (reproductor, ordenar) => {
       compacto = si === true;
       ajustar();
       enviar("compacto", compacto);
+      actualizar(); // los textos se miden con el ancho nuevo, también en pausa
     });
     web.ipc.on("orden", (_, orden) => {
       const admitida = reproductor.orden(JSON.stringify(orden));

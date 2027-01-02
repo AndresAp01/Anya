@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { vista, reloj, crearArrastre, tiempoEstimado, lineaActual, subirVolumen, siguienteRepeticion } = require("./vista");
+const { vista, reloj, crearArrastre, tiempoEstimado, lineaActual, subirVolumen, siguienteRepeticion, crearRueda } = require("./vista");
 
 const PISTA = { titulo: "Uno", artista: "Artista", album: "A", portada: "https://is1-ssl.mzstatic.com/x/{w}x{h}bb.{f}", duracion: 200 };
 const ESTADO = { sesion_iniciada: true, pista: PISTA, estado: "sonando", posicion: 72, volumen: 1, error: null };
@@ -118,4 +118,14 @@ test("el botón de repetir va de nada a todo, a una y vuelta", () => {
 
 test("solo se puede compartir una canción con enlace", () => {
   assert.equal(vista({ ...ESTADO, pista: { ...PISTA, url: "https://music.apple.com/x" } }).compartible, true);
+});
+
+test("la rueda da un paso por muesca, y en panel táctil hace falta recorrer algo", () => {
+  const rueda = crearRueda();
+  assert.deepEqual([-120, -120, 120].map(rueda), [1, 1, -1]);
+  const tactil = crearRueda();
+  assert.equal(Array.from({ length: 12 }, () => tactil(-4)).reduce((a, b) => a + b), 0);
+  assert.equal(tactil(-4), 1);
+  assert.equal(tactil(30), 0); // al cambiar de sentido empieza de cero
+  assert.equal(tactil(30), -1);
 });
