@@ -90,3 +90,12 @@ test("halla la línea que suena", () => {
   assert.equal(lineaActual(lineas, 10), 1);
   assert.equal(lineaActual(lineas, 99), 2);
 });
+
+// Electron aplica las zonas de arrastre en el orden del documento: lo que vaya después de un botón
+// y lo cubra le quita los clics.
+test("los botones de las esquinas van después de main para que reciban el ratón", () => {
+  const html = require("node:fs").readFileSync(require("node:path").join(__dirname, "index.html"), "utf8");
+  for (const id of ["cerrar", "ver-letra"]) {
+    assert.ok(html.indexOf(`id="${id}"`) > html.indexOf("</main>"), id);
+  }
+});

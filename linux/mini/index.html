@@ -7,9 +7,6 @@
 <link rel="stylesheet" href="mini.css">
 <body class="sin-portada">
 <div id="fondo" aria-hidden="true"><div></div><div></div></div>
-<button id="cerrar" title="Cerrar (Esc)" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-
-<button id="ver-letra" title="Letra (L)" aria-label="Letra" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 6.5h14M5 11.5h10M5 16.5h12"/></svg></button>
 
 <main>
   <div id="marco" aria-hidden="true">
@@ -52,6 +49,10 @@
     </button>
   </div>
 </main>
+
+<!-- Después de main: Electron aplica las zonas de arrastre en orden y main les quitaría los clics. -->
+<button id="cerrar" title="Cerrar (Esc)" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<button id="ver-letra" title="Letra (L)" aria-label="Letra" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 6.5h14M5 11.5h10M5 16.5h12"/></svg></button>
 <script src="vista.js"></script>
 <script src="mini.js"></script>
 </body>

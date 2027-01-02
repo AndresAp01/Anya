@@ -150,6 +150,9 @@ const alternarLetra = () => {
   latir();
 };
 $("ver-letra").onclick = alternarLetra;
+// Un clic no deja el foco en el botón: si no, `Espacio` lo volvería a pulsar en vez de pausar. Con
+// `Tab` se sigue llegando a todos.
+document.addEventListener("mousedown", (e) => e.target.closest("button") && e.preventDefault());
 $("letra").onwheel = () => { manoHasta = performance.now() + 4000; };
 
 window.anya.alEstado((estado) => {
@@ -199,8 +202,9 @@ for (const id of ["anterior", "siguiente"]) {
   };
 }
 document.addEventListener("keydown", (e) => {
-  if (e.code === "KeyL" && !e.ctrlKey) alternarLetra();
-  else if (e.code === "Space" && !(e.target instanceof HTMLButtonElement)) {
+  if (e.code === "KeyL" && !e.ctrlKey) {
+    if (!e.repeat) alternarLetra();
+  } else if (e.code === "Space" && !(e.target instanceof HTMLButtonElement)) {
     e.preventDefault();
     $("alternar").click();
   } else if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && e.target !== $("barra") && !$("barra").disabled) {
