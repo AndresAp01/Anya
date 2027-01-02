@@ -8,7 +8,7 @@ const ESTADO = { sesion_iniciada: true, pista: PISTA, estado: "sonando", posicio
 test("dibuja la canción que suena", () => {
   assert.deepEqual(vista(ESTADO), {
     titulo: "Uno", artista: "Artista", album: "A", portada: "https://is1-ssl.mzstatic.com/x/640x640bb.jpg",
-    sonando: true, cargando: false, enVivo: false, posicion: 72, duracion: 200, activa: true, volumen: 1,
+    sonando: true, cargando: false, enVivo: false, posicion: 72, duracion: 200, activa: true, volumen: 1, aleatorio: false,
   });
 });
 

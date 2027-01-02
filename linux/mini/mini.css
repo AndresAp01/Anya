@@ -60,7 +60,7 @@ svg { display: block; fill: currentColor; }
 .con-letra #ver-letra { opacity: 1; background: var(--acento); color: var(--sobre-acento); }
 
 main {
-  position: relative; height: 100%; padding: 30px 28px 20px;
+  position: relative; height: 100%; padding: 26px 28px 4px;
   display: flex; flex-direction: column; align-items: center; text-align: center;
   animation: entrar .6s var(--suave) both;
 }
@@ -68,7 +68,7 @@ main {
 
 /* Portada: grande al sonar, se recoge en pausa y respira despacio. */
 #marco {
-  position: relative; width: 264px; height: 264px; flex: none; border-radius: 18px;
+  position: relative; width: 252px; height: 252px; flex: none; border-radius: 18px;
   transform: perspective(700px) rotateX(var(--giro-x, 0deg)) rotateY(var(--giro-y, 0deg)) scale(var(--talla));
   --talla: .86; box-shadow: 0 8px 22px rgb(0 0 0 / .28); overflow: hidden;
   -webkit-app-region: no-drag; /* para que sienta el ratón */
@@ -107,7 +107,7 @@ main {
 #aviso-volumen b { width: 38px; text-align: right; font-weight: 600; }
 
 /* Textos centrados; si no caben, se deslizan de lado a lado. */
-#textos { width: 100%; margin-top: 24px; }
+#textos { width: 100%; margin-top: 22px; }
 .linea { width: 100%; overflow: hidden; white-space: nowrap; }
 .linea span { display: inline-block; vertical-align: top; }
 .linea.larga { mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); text-align: left; }
@@ -162,7 +162,7 @@ main {
 .sonando #ecualizador i:nth-child(5) { animation-duration: .84s; animation-delay: -.1s; }
 @keyframes saltar { from { transform: scaleY(.22); } to { transform: scaleY(1); } }
 
-#botones { display: flex; align-items: center; justify-content: center; gap: 30px; margin-top: 14px; }
+#botones { display: flex; align-items: center; justify-content: center; gap: 30px; margin-top: 10px; flex: none; }
 .lado { width: 46px; height: 46px; border-radius: 50%; display: grid; place-content: center; transition: background-color .2s, transform .25s var(--rebote); }
 .lado svg { width: 28px; height: 28px; }
 .lado:hover:enabled { background: color-mix(in srgb, var(--texto) 12%, transparent); transform: scale(1.08); }
@@ -186,7 +186,7 @@ button:disabled { opacity: .35; box-shadow: none !important; }
 @keyframes girar { to { transform: rotate(1turn); } }
 
 /* Vista de letra: la portada se recoge y los versos ocupan su sitio. */
-#marco { transition: transform .5s var(--rebote), box-shadow .7s var(--suave), height .5s var(--suave), opacity .3s; }
+#marco { transition: transform .5s var(--rebote), box-shadow .7s var(--suave), height .5s var(--suave), width .5s var(--suave), opacity .3s; }
 #textos { transition: margin-top .5s var(--suave); }
 .con-letra #marco { height: 0; opacity: 0; pointer-events: none; animation: none; }
 .con-letra main { padding-top: 12px; }
@@ -215,6 +215,31 @@ button:disabled { opacity: .35; box-shadow: none !important; }
 #versos p.credito { font-size: 11px; opacity: .4; margin-top: 10px; }
 /* Sin sincronizar o con un solo aviso no hace falta tanto margen para centrar. */
 #versos.quieta { padding: 40px 0; }
+
+/* Extras: una flecha los despliega y la portada les hace sitio. */
+#mas { flex: none; width: 60px; height: 20px; margin-top: 2px; display: grid; place-content: center; opacity: .5; transition: opacity .2s; }
+#mas:hover, #mas:focus-visible { opacity: 1; }
+#mas svg, .extra svg, #fila-volumen svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#mas svg { width: 20px; height: 20px; transition: transform .35s var(--rebote); }
+.con-extras #mas svg { transform: rotate(180deg); }
+#extras { width: 100%; flex: none; display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .45s var(--suave), opacity .3s; }
+.con-extras #extras { grid-template-rows: 1fr; opacity: 1; }
+#extras .dentro { min-height: 0; overflow: hidden; }
+#fila-volumen { display: flex; align-items: center; gap: 10px; padding: 6px 8px 4px; }
+#fila-volumen svg { width: 18px; height: 18px; opacity: .7; }
+#nivel { flex: 1; height: 16px; appearance: none; background: transparent; cursor: pointer; }
+#nivel::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(to right, var(--acento) var(--lleno, 100%), color-mix(in srgb, var(--texto) 18%, transparent) 0); }
+#nivel::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; margin-top: -4px; border-radius: 50%; background: var(--texto); }
+#acciones { display: flex; justify-content: center; gap: 12px; padding: 4px 0 6px; }
+.extra { position: relative; width: 40px; height: 36px; border-radius: 12px; display: grid; place-content: center; transition: background-color .2s, color .2s, transform .25s var(--rebote); }
+.extra svg { width: 20px; height: 20px; }
+.extra:hover:enabled { background: color-mix(in srgb, var(--texto) 12%, transparent); }
+.extra:active:enabled { transform: scale(.88); }
+.extra[aria-pressed="true"] { color: var(--acento); background: color-mix(in srgb, var(--acento) 16%, transparent); }
+.con-extras #marco { width: 176px; height: 176px; }
+.con-extras.con-letra #marco { width: 252px; height: 0; }
+.con-extras #textos { margin-top: 14px; }
+.con-extras.con-letra #textos { margin-top: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }

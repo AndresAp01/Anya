@@ -13,6 +13,7 @@ pub enum Evento {
     Estado(EstadoReproduccion),
     Posicion { segundos: f64 },
     Volumen(f32),
+    Aleatorio(bool),
     Error { codigo: String },
 }
 
@@ -48,6 +49,7 @@ pub enum Orden {
     IrA { segundos: f64 },
     /// De 0 a 1.
     Volumen { nivel: f32 },
+    Aleatorio { activo: bool },
 }
 
 /// Lo último que se sabe del reproductor.
@@ -59,6 +61,7 @@ pub struct Reproductor {
     pub estado: EstadoReproduccion,
     pub posicion: f64,
     pub volumen: Option<f32>,
+    pub aleatorio: bool,
     pub error: Option<String>,
 }
 
@@ -97,6 +100,7 @@ impl Reproductor {
                 self.volumen = Some(volumen);
             }
             Evento::Error { codigo } => self.error = Some(codigo),
+            Evento::Aleatorio(activo) => self.aleatorio = activo,
             // La misma pista otra vez, o números que no pueden ser.
             Evento::Pista(_) | Evento::Posicion { .. } | Evento::Volumen(_) => {}
         }
@@ -197,6 +201,16 @@ mod tests {
         for nivel in [-0.1, 1.1, f32::NAN] {
             assert!(!r.admite(&Orden::Volumen { nivel }));
         }
+    }
+
+    #[test]
+    fn guarda_si_esta_en_aleatorio() {
+        let mut r = Reproductor::default();
+        assert!(r.aplicar(Evento::Aleatorio(true)));
+        assert!(!r.aplicar(Evento::Aleatorio(true)));
+        assert!(r.aleatorio);
+        let leer = serde_json::from_str::<Orden>(r#"{"tipo":"aleatorio","datos":{"activo":false}}"#);
+        assert_eq!(leer.unwrap(), Orden::Aleatorio { activo: false });
     }
 
     #[test]

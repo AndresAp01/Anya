@@ -35,6 +35,7 @@
     anterior: (mk) => mk.skipToPreviousItem(),
     ir_a: (mk, { segundos }) => mk.seekToTime(segundos),
     volumen: (mk, { nivel }) => { mk.volume = nivel; },
+    aleatorio: (mk, { activo }) => { mk.shuffleMode = activo ? 1 : 0; },
   };
 
   const conectar = (mk) => {
@@ -46,6 +47,7 @@
       playbackTimeDidChange: () =>
         enviar("posicion", { segundos: Math.floor(Number(mk.currentPlaybackTime) || 0) }),
       playbackVolumeDidChange: () => enviar("volumen", Number(mk.volume)),
+      shuffleModeDidChange: () => enviar("aleatorio", mk.shuffleMode === 1),
     };
     for (const [nombre, avisar] of Object.entries(avisos)) {
       mk.addEventListener(nombre, avisar);

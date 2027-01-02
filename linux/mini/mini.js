@@ -173,6 +173,8 @@ const moverVolumen = (pasos) => {
   ocultar = setTimeout(() => $("aviso-volumen").classList.remove("visible"), 1200);
 };
 const pintarVolumen = (nivel) => {
+  $("nivel").value = nivel;
+  $("nivel").style.setProperty("--lleno", `${nivel * 100}%`);
   $("aviso-volumen").style.setProperty("--nivel", nivel);
   $("aviso-volumen").querySelector("b").textContent = `${Math.round(nivel * 100)} %`;
 };
@@ -180,6 +182,23 @@ document.addEventListener("wheel", (e) => {
   if (!e.deltaY || e.target.closest("#letra")) return;
   moverVolumen(e.deltaY < 0 ? 1 : -1);
 });
+
+$("nivel").oninput = () => {
+  pedido = $("nivel").valueAsNumber;
+  window.anya.ordenar("volumen", { nivel: pedido });
+  pintarVolumen(pedido);
+  clearTimeout(olvidar);
+  olvidar = setTimeout(() => { pedido = null; }, 800);
+};
+
+// Extras.
+const alternarExtras = () => {
+  const abiertos = document.body.classList.toggle("con-extras");
+  $("mas").setAttribute("aria-expanded", abiertos);
+  $("extras").inert = !abiertos;
+};
+$("mas").onclick = alternarExtras;
+$("aleatorio").onclick = () => window.anya.ordenar("aleatorio", { activo: $("aleatorio").getAttribute("aria-pressed") !== "true" });
 
 window.anya.alEstado((estado) => {
   const v = window.vista(estado);
@@ -202,6 +221,9 @@ window.anya.alEstado((estado) => {
   }
   ponerPortada(v.portada);
   volumen = v.volumen;
+  if (volumen !== null && pedido === null) pintarVolumen(volumen);
+  $("aleatorio").setAttribute("aria-pressed", v.aleatorio);
+  for (const id of ["nivel", "aleatorio"]) $(id).disabled = volumen === null;
 
   $("alternar").title = v.sonando ? "Pausar" : "Reproducir";
   $("alternar").setAttribute("aria-label", $("alternar").title);
@@ -231,13 +253,15 @@ for (const id of ["anterior", "siguiente"]) {
 document.addEventListener("keydown", (e) => {
   if (e.code === "KeyL" && !e.ctrlKey) {
     if (!e.repeat) alternarLetra();
-  } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+  } else if (e.code === "KeyM" && !e.ctrlKey) {
+    if (!e.repeat) alternarExtras();
+  } else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && e.target.type !== "range") {
     e.preventDefault();
     moverVolumen(e.key === "ArrowUp" ? 1 : -1);
   } else if (e.code === "Space" && !(e.target instanceof HTMLButtonElement)) {
     e.preventDefault();
     $("alternar").click();
-  } else if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && e.target !== $("barra") && !$("barra").disabled) {
+  } else if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && e.target.type !== "range" && !$("barra").disabled) {
     const segundos = $("barra").valueAsNumber + (e.key === "ArrowRight" ? 5 : -5);
     window.anya.ordenar("ir_a", { segundos: Math.max(0, Math.min(segundos, Number($("barra").max))) });
   }

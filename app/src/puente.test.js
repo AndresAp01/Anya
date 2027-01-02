@@ -70,6 +70,7 @@ test("cuenta el estado inicial al conectarse", () => {
     { tipo: "estado", datos: "pausado" },
     { tipo: "posicion", datos: { segundos: 12 } },
     { tipo: "volumen", datos: 0.5 },
+    { tipo: "aleatorio", datos: false },
   ]);
 });
 
@@ -80,7 +81,7 @@ test("espera a que exista el reproductor y después deja de preguntar", () => {
   assert.equal(p.enviados.length, 0);
   mk.actual = reproductor();
   p.avanzar();
-  assert.equal(p.enviados.length, 5);
+  assert.equal(p.enviados.length, 6);
   assert.equal(p.relojes.size, 0);
 });
 
@@ -138,4 +139,13 @@ test("cumple las órdenes con el reproductor de Apple", () => {
   assert.equal(p.ventana.MusicKit.getInstance().volume, 0.4);
   p.ventana.__anyaOrden({ tipo: "otra" });
   assert.deepEqual(hecho, ["play", "pause", "siguiente", "anterior", "ir 30"]);
+});
+
+test("avisa del aleatorio y lo cambia", () => {
+  const { mk, ventana, vaciar, enviados } = conectado({ shuffleMode: 0 });
+  vaciar();
+  ventana.__anyaOrden({ tipo: "aleatorio", datos: { activo: true } });
+  assert.equal(mk.shuffleMode, 1);
+  mk.emitir("shuffleModeDidChange");
+  assert.deepEqual(enviados, [{ tipo: "aleatorio", datos: true }]);
 });
