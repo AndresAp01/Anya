@@ -7,14 +7,22 @@ const ESTADO = { sesion_iniciada: true, pista: PISTA, estado: "sonando", posicio
 
 test("dibuja la canción que suena", () => {
   assert.deepEqual(vista(ESTADO), {
-    titulo: "Uno", artista: "Artista", portada: "https://is1-ssl.mzstatic.com/x/160x160bb.jpg",
-    sonando: true, posicion: 72, duracion: 200, activa: true,
+    titulo: "Uno", artista: "Artista", album: "A", portada: "https://is1-ssl.mzstatic.com/x/640x640bb.jpg",
+    sonando: true, cargando: false, enVivo: false, posicion: 72, duracion: 200, activa: true,
   });
 });
 
 test("en pausa muestra reproducir; cargando cuenta como sonando", () => {
   assert.equal(vista({ ...ESTADO, estado: "pausado" }).sonando, false);
   assert.equal(vista({ ...ESTADO, estado: "cargando" }).sonando, true);
+});
+
+test("distingue cargando y una emisión sin duración", () => {
+  assert.equal(vista({ ...ESTADO, estado: "cargando" }).cargando, true);
+  const radio = vista({ ...ESTADO, pista: { ...PISTA, duracion: 0 } });
+  assert.equal(radio.enVivo, true);
+  assert.equal(radio.activa, true);
+  assert.equal(vista({ ...ESTADO, pista: null }).enVivo, false);
 });
 
 test("sin canción o sin sesión lo dice y desactiva los botones", () => {

@@ -3,15 +3,18 @@
 (() => {
   const portadaDeApple = (plantilla) => {
     if (!plantilla) return null;
-    const url = URL.parse(plantilla.replace("{w}", "160").replace("{h}", "160").replace("{f}", "jpg"));
+    const url = URL.parse(plantilla.replace("{w}", "640").replace("{h}", "640").replace("{f}", "jpg"));
     return url?.protocol === "https:" && url.hostname.endsWith(".mzstatic.com") ? url.href : null;
   };
 
   const vista = ({ sesion_iniciada, pista, estado, posicion }) => ({
     titulo: pista?.titulo ?? (sesion_iniciada === false ? "Inicia sesión en Anya" : "Nada sonando"),
     artista: pista?.artista ?? "",
+    album: pista?.album ?? "",
     portada: portadaDeApple(pista?.portada),
     sonando: estado === "sonando" || estado === "cargando",
+    cargando: estado === "cargando",
+    enVivo: !!pista && !(pista.duracion > 0), // las radios no dicen cuánto duran
     posicion: pista ? posicion : 0,
     duracion: pista?.duracion ?? 0,
     activa: !!pista,
