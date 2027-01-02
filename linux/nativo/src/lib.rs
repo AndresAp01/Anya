@@ -1,7 +1,7 @@
 //! El núcleo de Anya como módulo de Node, para la aplicación de Linux.
 
 use napi_derive::napi;
-use nucleo::{Evento, titulo::titulo};
+use nucleo::{Evento, Orden, titulo::titulo};
 
 #[napi]
 #[derive(Default)]
@@ -25,5 +25,18 @@ impl Reproductor {
         }
         let actual = titulo(&self.0);
         Ok((actual != anterior).then_some(actual))
+    }
+
+    /// El estado actual en JSON.
+    #[napi]
+    pub fn estado(&self) -> napi::Result<String> {
+        serde_json::to_string(&self.0).map_err(|e| napi::Error::from_reason(e.to_string()))
+    }
+
+    /// Devuelve la `Orden` en JSON si se entiende y tiene sentido ahora.
+    #[napi]
+    pub fn orden(&self, json: String) -> Option<String> {
+        let orden: Orden = serde_json::from_str(&json).ok()?;
+        self.0.admite(&orden).then(|| serde_json::to_string(&orden).ok()).flatten()
     }
 }

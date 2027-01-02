@@ -2,7 +2,7 @@
 
 pub mod titulo;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 /// Lo que el motor web cuenta al núcleo.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -16,7 +16,7 @@ pub enum Evento {
     Error { codigo: String },
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 pub struct Pista {
     pub titulo: String,
     pub artista: String,
@@ -27,7 +27,7 @@ pub struct Pista {
     pub duracion: f64,
 }
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum EstadoReproduccion {
     #[default]
@@ -37,8 +37,19 @@ pub enum EstadoReproduccion {
     Pausado,
 }
 
+/// Lo que Anya pide al motor web.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize, Serialize)]
+#[serde(tag = "tipo", content = "datos", rename_all = "snake_case")]
+pub enum Orden {
+    Reproducir,
+    Pausar,
+    Siguiente,
+    Anterior,
+    IrA { segundos: f64 },
+}
+
 /// Lo último que se sabe del reproductor.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 pub struct Reproductor {
     /// `None` hasta que la web lo dice.
     pub sesion_iniciada: Option<bool>,
@@ -50,6 +61,16 @@ pub struct Reproductor {
 }
 
 impl Reproductor {
+    /// Indica si una orden tiene sentido ahora: solo se salta dentro de la canción.
+    pub fn admite(&self, orden: &Orden) -> bool {
+        match orden {
+            Orden::IrA { segundos } => {
+                self.pista.as_ref().is_some_and(|p| (0.0..=p.duracion).contains(segundos))
+            }
+            _ => true,
+        }
+    }
+
     /// Incorpora un evento e indica si algo cambió.
     pub fn aplicar(&mut self, evento: Evento) -> bool {
         let anterior = self.clone();
@@ -140,6 +161,29 @@ mod tests {
         }
         assert!(r.aplicar(Evento::Volumen(0.5)));
         assert_eq!((r.posicion, r.volumen), (0.0, Some(0.5)));
+    }
+
+    #[test]
+    fn lee_las_ordenes() {
+        let leer = |m: &str| serde_json::from_str::<Orden>(m);
+        assert_eq!(leer(r#"{"tipo":"pausar"}"#).unwrap(), Orden::Pausar);
+        assert_eq!(
+            leer(r#"{"tipo":"ir_a","datos":{"segundos":12}}"#).unwrap(),
+            Orden::IrA { segundos: 12.0 }
+        );
+        assert!(leer(r#"{"tipo":"abrir_archivo"}"#).is_err());
+    }
+
+    #[test]
+    fn solo_salta_dentro_de_la_cancion() {
+        let mut r = Reproductor::default();
+        assert!(r.admite(&Orden::Siguiente));
+        assert!(!r.admite(&Orden::IrA { segundos: 5.0 }));
+        r.aplicar(Evento::Pista(Some(pista("Uno"))));
+        assert!(r.admite(&Orden::IrA { segundos: 200.0 }));
+        for segundos in [-1.0, 201.0, f64::NAN] {
+            assert!(!r.admite(&Orden::IrA { segundos }));
+        }
     }
 
     #[test]
