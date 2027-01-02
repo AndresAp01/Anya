@@ -1,0 +1,107 @@
+// La ventana del minirreproductor: la abre, le cuenta el estado y el tema, y pasa sus órdenes al
+// reproductor de Apple después de que `nucleo` las admita.
+
+const { app, BrowserWindow } = require("electron");
+const { execFile } = require("node:child_process");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const { leerColores } = require("./tema");
+
+const TITULO = "Anya mini";
+const CARPETA = path.join(__dirname, "..", "mini");
+
+const estadoDeOmarchy = () => path.join(
+  process.env.XDG_STATE_HOME || path.join(app.getPath("home"), ".local", "state"), "omarchy", "current");
+
+const colores = () => {
+  try {
+    return leerColores(fs.readFileSync(path.join(estadoDeOmarchy(), "theme", "colors.toml"), "utf8"));
+  } catch {
+    return leerColores(""); // fuera de Omarchy
+  }
+};
+
+// En Wayland una aplicación no puede pedir quedarse encima; Hyprland sí sabe fijar una ventana.
+// Se elige por título porque la principal comparte proceso.
+const fijar = () => {
+  if (!process.env.HYPRLAND_INSTANCE_SIGNATURE) return;
+  execFile("hyprctl", ["dispatch", `hl.dsp.window.pin({ window = "title:^(${TITULO})$" })`],
+    (error) => error && console.error("No se pudo fijar el minirreproductor:", error.message));
+};
+
+// Omarchy cambia de tema reescribiendo esta carpeta.
+const vigilarTema = (alCambiar) => {
+  let espera;
+  try {
+    const vigia = fs.watch(estadoDeOmarchy(), () => {
+      clearTimeout(espera);
+      espera = setTimeout(alCambiar, 300);
+    });
+    return () => { clearTimeout(espera); vigia.close(); };
+  } catch {
+    return () => {};
+  }
+};
+
+const crearMini = (reproductor, ordenar) => {
+  let ventana;
+
+  const enviar = (canal, datos) => ventana?.webContents.send(canal, datos);
+  const actualizar = () => ventana && enviar("estado", JSON.parse(reproductor.estado()));
+
+  const abrir = () => {
+    ventana = new BrowserWindow({
+      width: 360,
+      height: 130,
+      useContentSize: true,
+      frame: false,
+      resizable: false,
+      maximizable: false,
+      fullscreenable: false,
+      alwaysOnTop: true,
+      show: false,
+      title: TITULO,
+      backgroundColor: colores().fondo,
+      icon: path.join(__dirname, "..", "icono.png"),
+      webPreferences: { preload: path.join(CARPETA, "preload.js"), sandbox: true, contextIsolation: true },
+    });
+    const web = ventana.webContents;
+    ventana.on("page-title-updated", (e) => e.preventDefault());
+
+    web.ipc.on("listo", () => {
+      enviar("colores", colores());
+      actualizar();
+    });
+    web.ipc.on("orden", (_, orden) => {
+      const admitida = reproductor.orden(JSON.stringify(orden));
+      if (admitida) ordenar(admitida);
+    });
+    web.on("before-input-event", (e, tecla) => {
+      if (tecla.type !== "keyDown") return;
+      const letra = tecla.key.toLowerCase();
+      if (letra === "escape" || (tecla.control && letra === "m")) {
+        e.preventDefault();
+        ventana.close();
+      } else if (tecla.control && letra === "q") {
+        e.preventDefault();
+        app.quit();
+      }
+    });
+
+    const dejarDeVigilar = vigilarTema(() => enviar("colores", colores()));
+    ventana.on("closed", () => {
+      dejarDeVigilar();
+      ventana = undefined;
+    });
+    ventana.once("ready-to-show", () => {
+      ventana.show();
+      setTimeout(fijar, 300); // Hyprland tarda un instante en tener la ventana
+    });
+    ventana.loadFile(path.join(CARPETA, "index.html"));
+  };
+
+  return { actualizar, alternar: () => (ventana ? ventana.close() : abrir()) };
+};
+
+module.exports = { crearMini };

@@ -9,6 +9,7 @@ const { estaActivo, activar, desactivar } = require("./lib/arranque");
 const { guion: guionDeCalentar } = require("./lib/calentar");
 const { crearCiclo } = require("./lib/ciclo");
 const { crearReceptor } = require("./lib/mensajes");
+const { crearMini } = require("./lib/mini");
 const { crearRecuperador } = require("./lib/recuperar");
 const { esDeApple, puedeAbrirFuera, esFalloDeRed, permisoConcedido } = require("./lib/navegacion");
 
@@ -22,6 +23,8 @@ if (process.argv.includes("--dev")) app.setPath("userData", path.join(__dirname,
 
 let ciclo; // de la única ventana
 let bandeja; // sin una referencia, el icono desaparece
+let mini;
+const reproductor = new Reproductor();
 
 const abrirFuera = (url) => {
   if (puedeAbrirFuera(url)) {
@@ -66,7 +69,9 @@ function crearVentana({ oculta = false } = {}) {
   // Apple trata distinto a los navegadores que no reconoce.
   web.setUserAgent(web.getUserAgent().replace(/ (Electron|anya)\/\S+/g, ""));
 
-  const recibir = crearReceptor(new Reproductor(), (titulo) => ventana.setTitle(titulo));
+  mini = crearMini(reproductor, (orden) =>
+    web.executeJavaScript(`window.__anyaOrden?.(${orden})`).catch(() => {}));
+  const recibir = crearReceptor(reproductor, (titulo) => ventana.setTitle(titulo), () => mini.actualizar());
   web.ipc.handle("evento", (e, evento) =>
     recibir(e.senderFrame?.url ?? "", e.senderFrame === web.mainFrame, evento));
   // El título lo pone Anya, no la página.
@@ -87,9 +92,11 @@ function crearVentana({ oculta = false } = {}) {
     if (esFalloDeRed(codigo, esMarcoPrincipal)) ventana.loadFile(path.join(__dirname, "sin-red.html"));
   });
   web.on("before-input-event", (e, tecla) => {
-    if (tecla.type === "keyDown" && tecla.control && tecla.key.toLowerCase() === "q") {
+    if (tecla.type !== "keyDown" || !tecla.control) return;
+    const atajo = { q: () => ciclo.salir(), m: () => mini.alternar() }[tecla.key.toLowerCase()];
+    if (atajo) {
       e.preventDefault();
-      ciclo.salir();
+      atajo();
     }
   });
 
@@ -104,6 +111,7 @@ function crearBandeja() {
   bandeja.setToolTip("Anya");
   bandeja.setContextMenu(Menu.buildFromTemplate([
     { label: "Abrir Anya", click: () => ciclo.mostrar() },
+    { label: "Minirreproductor", click: () => mini.alternar() },
     {
       label: "Abrir al iniciar sesión",
       type: "checkbox",

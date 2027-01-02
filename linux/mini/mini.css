@@ -1,0 +1,26 @@
+:root { --fondo: #1f1f23; --texto: #eeeeee; --acento: #fa586a; }
+* { box-sizing: border-box; margin: 0; user-select: none; }
+body {
+  width: 100vw; height: 100vh; overflow: hidden; padding: 10px 12px;
+  display: grid; grid-template-columns: 76px 1fr; grid-template-rows: 76px 1fr; column-gap: 12px;
+  background: var(--fondo); color: var(--texto); font: 13px system-ui, sans-serif;
+  -webkit-app-region: drag;
+}
+[hidden] { display: none !important; }
+#portada, #sin-portada { width: 76px; height: 76px; border-radius: 6px; object-fit: cover; }
+#sin-portada { display: grid; place-content: center; font-size: 30px; border: 1px solid currentColor; opacity: .35; }
+#datos { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+#titulo, #artista { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#titulo { font-weight: 600; font-size: 14px; }
+#artista { opacity: .65; }
+#botones { display: flex; justify-content: center; gap: 18px; }
+button, input { -webkit-app-region: no-drag; }
+button { background: none; border: 0; padding: 2px; color: inherit; cursor: pointer; }
+button:hover:enabled, button:focus-visible { color: var(--acento); }
+button:disabled { opacity: .3; cursor: default; }
+svg { width: 22px; height: 22px; fill: currentColor; display: block; }
+#progreso {
+  grid-column: 1 / -1; display: flex; align-items: center; gap: 8px;
+  font-size: 11px; font-variant-numeric: tabular-nums;
+}
+#barra { flex: 1; min-width: 0; accent-color: var(--acento); }

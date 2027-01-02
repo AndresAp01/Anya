@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src https://*.mzstatic.com">
+<title>Anya mini</title>
+<link rel="stylesheet" href="mini.css">
+<img id="portada" alt="" hidden>
+<div id="sin-portada">♪</div>
+<div id="datos">
+  <div id="titulo">Nada sonando</div>
+  <div id="artista"></div>
+  <div id="botones">
+    <button id="anterior" title="Anterior" aria-label="Anterior" disabled><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+    <button id="alternar" title="Reproducir" aria-label="Reproducir" disabled><svg viewBox="0 0 24 24"><path id="icono" d="M8 5v14l11-7z"/></svg></button>
+    <button id="siguiente" title="Siguiente" aria-label="Siguiente" disabled><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg></button>
+  </div>
+</div>
+<div id="progreso">
+  <span id="posicion">0:00</span>
+  <input id="barra" type="range" min="0" max="0" value="0" aria-label="Posición" disabled>
+  <span id="duracion">0:00</span>
+</div>
+<script src="vista.js"></script>
+<script src="mini.js"></script>
+</html>
