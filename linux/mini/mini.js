@@ -97,6 +97,28 @@ const elemento = (tipo, texto, clase = "") => {
   return e;
 };
 
+// La línea que suena se parte en letras para que ondeen; las demás quedan como texto normal.
+const vestir = (verso, cantando) => {
+  if (verso.tagName !== "BUTTON" || verso.classList.contains("ondea") === cantando) return;
+  verso.classList.toggle("ondea", cantando);
+  const texto = verso.getAttribute("aria-label");
+  if (!cantando) {
+    verso.textContent = texto;
+    return;
+  }
+  let i = 0;
+  verso.replaceChildren(...window.trocear(texto).map((palabra) => {
+    if (typeof palabra === "string") return palabra;
+    const grupo = elemento("span", "", palabra.length > 14 ? "palabra larguisima" : "palabra");
+    grupo.append(...palabra.map((letra) => {
+      const span = elemento("span", letra, "letra");
+      span.style.setProperty("--i", i++);
+      return span;
+    }));
+    return grupo;
+  }));
+};
+
 const centrar = (deGolpe) => {
   const verso = $("versos").children[Math.max(0, actual)];
   if (!verso || performance.now() < manoHasta) return;
@@ -113,6 +135,7 @@ const marcar = (deGolpe = false) => {
   [...$("versos").children].forEach((verso, i) => {
     verso.classList.toggle("ahora", i === linea);
     verso.classList.toggle("pasada", i < linea);
+    vestir(verso, i === linea);
   });
   centrar(deGolpe);
 };
@@ -129,6 +152,7 @@ window.anya.alLetra(({ tipo, lineas }) => {
   const versos = tipo === "sincronizada"
     ? lineas.map(({ t, linea }) => {
       const boton = elemento("button", linea || "♪");
+      boton.setAttribute("aria-label", linea || "♪"); // se lee entera aunque vaya por letras
       boton.onclick = () => { manoHasta = 0; window.anya.ordenar("ir_a", { segundos: t }); };
       return boton;
     })

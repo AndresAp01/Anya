@@ -78,7 +78,16 @@
     };
   };
 
-  const api = { crearRueda, vista, reloj, crearArrastre, tiempoEstimado, lineaActual, subirVolumen, siguienteRepeticion };
+  // Para el oleaje de la letra: palabras (que no se parten al cambiar de renglón) hechas de letras.
+  // En las escrituras que unen las letras, la palabra entera va junta.
+  const UNIDAS = /[\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Thai}]/u;
+  const letras = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+  const trocear = (linea) => linea.split(/(\s+)/).filter(Boolean).map((trozo) => {
+    if (/^\s+$/.test(trozo)) return trozo;
+    return UNIDAS.test(trozo) ? [trozo] : [...letras.segment(trozo)].map((l) => l.segment);
+  });
+
+  const api = { trocear, crearRueda, vista, reloj, crearArrastre, tiempoEstimado, lineaActual, subirVolumen, siguienteRepeticion };
   if (typeof module === "object") module.exports = api;
   else Object.assign(window, api);
 })();

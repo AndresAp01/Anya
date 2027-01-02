@@ -60,7 +60,7 @@ svg { display: block; fill: currentColor; }
 .con-letra #ver-letra { opacity: 1; background: var(--acento); color: var(--sobre-acento); }
 
 main {
-  position: relative; height: 100%; padding: 26px 28px 4px;
+  position: relative; height: 100%; padding: 46px 28px 4px;
   display: flex; flex-direction: column; align-items: center; text-align: center;
   animation: entrar .6s var(--suave) both;
 }
@@ -68,7 +68,7 @@ main {
 
 /* Portada: grande al sonar, se recoge en pausa y respira despacio. */
 #marco {
-  position: relative; width: 252px; height: 252px; flex: none; border-radius: 18px;
+  position: relative; width: 236px; height: 236px; flex: none; border-radius: 18px;
   transform: perspective(700px) rotateX(var(--giro-x, 0deg)) rotateY(var(--giro-y, 0deg)) scale(var(--talla));
   --talla: .86; box-shadow: 0 8px 22px rgb(0 0 0 / .28); overflow: hidden;
   -webkit-app-region: no-drag; /* para que sienta el ratón */
@@ -115,7 +115,7 @@ main {
 #nota.visible { opacity: 1; translate: -50% 0; }
 
 /* Textos centrados; si no caben, se deslizan de lado a lado. */
-#textos { width: 100%; margin-top: 22px; }
+#textos { width: 100%; margin-top: 20px; }
 .linea { width: 100%; overflow: hidden; white-space: nowrap; }
 .linea span { display: inline-block; vertical-align: top; }
 .linea.larga { mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); text-align: left; }
@@ -229,7 +229,7 @@ button:disabled { opacity: .35; box-shadow: none !important; }
 #marco { transition: transform .5s var(--rebote), box-shadow .7s var(--suave), height .5s var(--suave), width .5s var(--suave), opacity .3s; }
 #textos { transition: margin-top .5s var(--suave); }
 .con-panel #marco { height: 0; opacity: 0; pointer-events: none; animation: none; }
-.con-panel main { padding-top: 12px; }
+.con-panel main { padding-top: 42px; }
 .con-panel #textos { margin-top: 0; padding: 0 30px; }
 .con-panel #titulo { font-size: 15px; line-height: 20px; }
 .con-panel #artista { font-size: 12px; line-height: 17px; }
@@ -257,7 +257,25 @@ button:disabled { opacity: .35; box-shadow: none !important; }
 #versos button { opacity: .36; transform: scale(.92); transition: opacity .35s, transform .4s var(--rebote), color .35s; }
 #versos button:hover { opacity: .8; }
 #versos button.pasada { opacity: .24; }
-#versos button.ahora { opacity: 1; transform: scale(1.08); font-weight: 700; color: color-mix(in srgb, var(--acento) 35%, var(--texto)); }
+/* La que se canta: grande, encendida y con las letras meciéndose una tras otra. */
+#versos button.ahora {
+  opacity: 1; transform: none; font-size: 23px; line-height: 32px; font-weight: 800; padding-block: 8px;
+  color: color-mix(in srgb, var(--acento) 30%, var(--texto));
+  text-shadow: 0 0 10px color-mix(in srgb, var(--acento) 90%, transparent), 0 0 26px color-mix(in srgb, var(--acento) 60%, transparent);
+  animation: encender .55s var(--rebote);
+}
+@keyframes encender { from { opacity: .4; scale: .82; } }
+#versos .palabra { display: inline-block; white-space: nowrap; }
+#versos .larguisima { display: inline; white-space: normal; }
+#versos .letra { display: inline-block; }
+#versos .larguisima .letra { display: inline; }
+/* Solo se mueven (`translate`), cada una en su capa: el brillo no se vuelve a dibujar en cada paso. */
+.sonando #versos .letra { will-change: translate; animation: ola 1.8s steps(8) calc(var(--i) * 55ms - 4s) infinite; }
+@keyframes ola {
+  0%, 50%, 100% { translate: 0 0; }
+  15% { translate: 0 -5px; }
+  32% { translate: 0 2px; }
+}
 #versos p { font-size: 14px; font-weight: 500; opacity: .85; }
 #versos p.aviso { font-size: 14px; opacity: .6; }
 #versos p.credito { font-size: 11px; opacity: .4; margin-top: 10px; }
@@ -292,8 +310,8 @@ button:disabled { opacity: .35; box-shadow: none !important; }
 #dormir-opciones button { padding: 4px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; background: color-mix(in srgb, var(--texto) 10%, transparent); }
 #dormir-opciones button:hover { background: color-mix(in srgb, var(--texto) 20%, transparent); }
 #dormir-opciones button[aria-pressed="true"] { background: var(--acento); color: var(--sobre-acento); }
-.con-extras #marco { width: 176px; height: 176px; }
-.con-extras.con-panel #marco { width: 252px; height: 0; }
+.con-extras #marco { width: 156px; height: 156px; }
+.con-extras.con-panel #marco { width: 236px; height: 0; }
 .con-extras #textos { margin-top: 14px; }
 .con-extras.con-panel #textos { margin-top: 0; }
 

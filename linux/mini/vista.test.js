@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { vista, reloj, crearArrastre, tiempoEstimado, lineaActual, subirVolumen, siguienteRepeticion, crearRueda } = require("./vista");
+const { vista, reloj, crearArrastre, tiempoEstimado, lineaActual, subirVolumen, siguienteRepeticion, crearRueda, trocear } = require("./vista");
 
 const PISTA = { titulo: "Uno", artista: "Artista", album: "A", portada: "https://is1-ssl.mzstatic.com/x/{w}x{h}bb.{f}", duracion: 200 };
 const ESTADO = { sesion_iniciada: true, pista: PISTA, estado: "sonando", posicion: 72, volumen: 1, error: null };
@@ -128,4 +128,13 @@ test("la rueda da un paso por muesca, y en panel táctil hace falta recorrer alg
   assert.equal(tactil(-4), 1);
   assert.equal(tactil(30), 0); // al cambiar de sentido empieza de cero
   assert.equal(tactil(30), -1);
+});
+
+test("trocea una línea en palabras y letras para el oleaje", () => {
+  assert.deepEqual(trocear("La mar"), [["L", "a"], " ", ["m", "a", "r"]]);
+  assert.deepEqual(trocear("sí 👩‍🎤"), [["s", "í"], " ", ["👩‍🎤"]]);
+});
+
+test("no parte las letras que van unidas", () => {
+  assert.deepEqual(trocear("مرحبا بك"), [["مرحبا"], " ", ["بك"]]);
 });
