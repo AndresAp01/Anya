@@ -63,8 +63,24 @@ const avanzar = (segundos, duracion, deGolpe) => {
   posicion = segundos;
 };
 
+// La portada se inclina hacia el ratón.
+$("marco").onpointermove = (e) => {
+  const caja = $("marco").getBoundingClientRect();
+  const x = (e.clientX - caja.left) / caja.width;
+  const y = (e.clientY - caja.top) / caja.height;
+  const estilo = $("marco").style;
+  estilo.setProperty("--giro-y", `${(x - 0.5) * 12}deg`);
+  estilo.setProperty("--giro-x", `${(0.5 - y) * 12}deg`);
+  estilo.setProperty("--luz-x", `${x * 100}%`);
+  estilo.setProperty("--luz-y", `${y * 100}%`);
+};
+$("marco").onpointerleave = () => {
+  for (const nombre of ["--giro-x", "--giro-y"]) $("marco").style.removeProperty(nombre);
+};
+
 window.anya.alEstado((estado) => {
   const v = window.vista(estado);
+  document.body.classList.toggle("vacio", !v.activa);
   sonando = v.sonando;
   document.body.classList.toggle("sonando", v.sonando);
   document.body.classList.toggle("cargando", v.cargando);
@@ -74,7 +90,7 @@ window.anya.alEstado((estado) => {
   if (otra) {
     cancion = clave;
     escribir("titulo", v.titulo);
-    escribir("artista", v.artista);
+    escribir("artista", v.activa ? v.artista : "Elige una canción en Anya");
     escribir("album", v.album);
     $("textos").classList.remove("cambia");
     void $("textos").offsetWidth; // reinicia la animación
@@ -97,8 +113,22 @@ window.anya.alEstado((estado) => {
 });
 
 $("cerrar").onclick = () => window.close();
-$("anterior").onclick = () => window.anya.ordenar("anterior");
-$("siguiente").onclick = () => window.anya.ordenar("siguiente");
+// La portada nueva entra por el lado hacia el que se avanza.
+for (const id of ["anterior", "siguiente"]) {
+  $(id).onclick = () => {
+    document.body.dataset.direccion = id;
+    window.anya.ordenar(id);
+  };
+}
+document.addEventListener("keydown", (e) => {
+  if (e.code === "Space" && !(e.target instanceof HTMLButtonElement)) {
+    e.preventDefault();
+    $("alternar").click();
+  } else if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && e.target !== $("barra") && !$("barra").disabled) {
+    const segundos = $("barra").valueAsNumber + (e.key === "ArrowRight" ? 5 : -5);
+    window.anya.ordenar("ir_a", { segundos: Math.max(0, Math.min(segundos, Number($("barra").max))) });
+  }
+});
 $("alternar").onclick = () => window.anya.ordenar(sonando ? "pausar" : "reproducir");
 $("barra").oninput = () => {
   arrastre.mover(cancion);

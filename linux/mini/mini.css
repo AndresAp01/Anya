@@ -3,7 +3,6 @@
   --suave: cubic-bezier(.22, 1, .36, 1);
   --rebote: cubic-bezier(.34, 1.56, .64, 1);
 }
-@property --avance { syntax: "<number>"; inherits: true; initial-value: 0; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
 body {
@@ -20,10 +19,12 @@ svg { display: block; fill: currentColor; }
 
 /* Resplandor: la portada muy desenfocada, a la deriva, con el color del tema encima. */
 #fondo { position: absolute; inset: 0; overflow: hidden; }
+/* Se desenfoca una copia pequeña y se amplía: cuesta mucho menos que desenfocar la ventana. */
 #fondo div {
-  position: absolute; inset: -25%; background: center / cover no-repeat;
-  filter: blur(48px) saturate(1.7); opacity: 0; transition: opacity 1.1s ease;
-  animation: deriva 26s ease-in-out infinite alternate; animation-play-state: paused;
+  position: absolute; left: 50%; top: 50%; width: 90px; height: 135px; margin: -67px 0 0 -45px;
+  background: center / cover no-repeat; filter: blur(9px) saturate(1.7); will-change: transform;
+  transform: scale(6); opacity: 0; transition: opacity 1.1s ease;
+  animation: deriva 26s steps(390) infinite alternate; animation-play-state: paused;
 }
 #fondo div.visible { opacity: .75; }
 #fondo::after {
@@ -35,18 +36,18 @@ svg { display: block; fill: currentColor; }
 }
 .sonando #fondo div { animation-play-state: running; }
 @keyframes deriva {
-  from { transform: translate(-5%, -3%) scale(1) rotate(-6deg); }
-  to   { transform: translate(5%, 4%) scale(1.18) rotate(8deg); }
+  from { transform: translate(-14px, -12px) scale(5.8) rotate(-6deg); }
+  to   { transform: translate(14px, 16px) scale(7) rotate(8deg); }
 }
 
 #cerrar {
   position: absolute; top: 10px; right: 10px; z-index: 2; width: 26px; height: 26px; border-radius: 50%;
-  display: grid; place-content: center; opacity: 0; transform: scale(.7);
+  display: grid; place-content: center; opacity: .5;
   background: color-mix(in srgb, var(--fondo) 65%, transparent);
   transition: opacity .2s, transform .25s var(--rebote);
 }
 #cerrar svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
-body:hover #cerrar, #cerrar:focus-visible { opacity: 1; transform: none; }
+#cerrar:hover, #cerrar:focus-visible { opacity: 1; transform: scale(1.1); }
 
 main {
   position: relative; height: 100%; padding: 30px 28px 20px;
@@ -58,14 +59,23 @@ main {
 /* Portada: grande al sonar, se recoge en pausa y respira despacio. */
 #marco {
   position: relative; width: 264px; height: 264px; flex: none; border-radius: 18px;
-  transform: scale(.86); box-shadow: 0 8px 22px rgb(0 0 0 / .28);
-  transition: transform .7s var(--rebote), box-shadow .7s var(--suave);
+  transform: perspective(700px) rotateX(var(--giro-x, 0deg)) rotateY(var(--giro-y, 0deg)) scale(var(--talla));
+  --talla: .86; box-shadow: 0 8px 22px rgb(0 0 0 / .28); overflow: hidden;
+  -webkit-app-region: no-drag; /* para que sienta el ratón */
+  transition: transform .5s var(--rebote), box-shadow .7s var(--suave);
 }
-.sonando #marco { transform: scale(1); box-shadow: 0 20px 44px rgb(0 0 0 / .42); animation: respirar 6s ease-in-out .7s infinite; }
-@keyframes respirar { 50% { transform: scale(1.018) translateY(-2px); } }
+#marco::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(circle at var(--luz-x, 50%) var(--luz-y, 50%), rgb(255 255 255 / .28), transparent 55%);
+}
+#marco:hover::after { opacity: 1; }
+.sonando #marco { --talla: 1; box-shadow: 0 20px 44px rgb(0 0 0 / .42); animation: respirar 6s steps(45) .7s infinite; }
+@keyframes respirar { 50% { translate: 0 -3px; scale: 1.015; } }
 .caratula, #vacio { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
-.caratula { object-fit: cover; opacity: 0; transform: scale(1.09); transition: opacity .6s ease, transform .9s var(--suave); }
+.caratula { object-fit: cover; opacity: 0; transform: translateX(var(--desde, 0px)) scale(1.09); transition: opacity .6s ease, transform .9s var(--suave); }
 .caratula.visible { opacity: 1; transform: none; }
+[data-direccion="siguiente"] { --desde: 46px; }
+[data-direccion="anterior"] { --desde: -46px; }
 #vacio {
   display: grid; place-content: center; opacity: 0; transition: opacity .5s;
   background: linear-gradient(145deg, color-mix(in srgb, var(--acento) 60%, var(--fondo)), color-mix(in srgb, var(--acento) 14%, var(--fondo)));
@@ -78,7 +88,7 @@ main {
 .linea { width: 100%; overflow: hidden; white-space: nowrap; }
 .linea span { display: inline-block; vertical-align: top; }
 .linea.larga { mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); text-align: left; }
-.linea.larga span { padding: 0 7%; animation: desplazar var(--tiempo) ease-in-out 1.5s infinite alternate; }
+.linea.larga span { padding: 0 7%; animation: desplazar var(--tiempo) linear 1.5s infinite alternate; }
 @keyframes desplazar { 0%, 12% { transform: translateX(0); } 88%, 100% { transform: translateX(var(--sobra)); } }
 #titulo { font-size: 20px; font-weight: 700; letter-spacing: -.01em; line-height: 27px; }
 #artista { font-size: 15px; font-weight: 500; line-height: 22px; color: color-mix(in srgb, var(--acento) 60%, var(--texto)); }
@@ -89,15 +99,19 @@ main {
 @keyframes aparecer { from { opacity: 0; transform: translateY(10px); } }
 
 /* Progreso: avanza continuo aunque los segundos lleguen de uno en uno. */
-#progreso { width: 100%; margin-top: auto; }
-#pista { position: relative; height: 18px; --avance: 0; transition: --avance 1s linear; }
-#pista.salto { transition: none; }
+#progreso { width: 100%; margin-top: auto; transition: opacity .4s; }
+.vacio #progreso { opacity: .3; }
+.vacio #artista { color: inherit; opacity: .55; }
+/* Se mueve con `transform`, que no obliga a recalcular estilos, y a 10 pasos por segundo. */
+#pista { position: relative; height: 18px; --avance: 0; }
+#lleno, #punto { transition: transform 1s steps(10); }
+#pista.salto #lleno, #pista.salto #punto { transition: none; }
 #riel {
   position: absolute; left: 0; right: 0; top: 7px; height: 4px; border-radius: 4px; overflow: hidden;
   background: color-mix(in srgb, var(--texto) 18%, transparent); transition: height .2s, top .2s;
 }
 #lleno { height: 100%; background: var(--acento); transform-origin: left; transform: scaleX(var(--avance)); }
-#punto { position: absolute; top: 9px; left: calc(var(--avance) * 100%); }
+#punto { position: absolute; top: 9px; left: 0; width: 100%; height: 0; transform: translateX(calc(var(--avance) * 100%)); pointer-events: none; }
 #punto div {
   width: 13px; height: 13px; margin: -6.5px; border-radius: 50%; background: var(--texto);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--acento) 35%, transparent);
@@ -115,9 +129,10 @@ main {
 #tiempos > span:not(#ecualizador) { width: 60px; }
 #posicion { text-align: left; }
 #duracion { text-align: right; }
-#ecualizador { display: flex; align-items: flex-end; gap: 3px; height: 12px; color: var(--acento); }
+#ecualizador { display: flex; align-items: flex-end; gap: 3px; height: 12px; color: var(--acento); opacity: 0; transition: opacity .4s; }
+.sonando #ecualizador { opacity: 1; }
 #ecualizador i { width: 3px; height: 100%; border-radius: 2px; background: currentColor; transform: scaleY(.22); transform-origin: bottom; transition: transform .4s var(--suave); }
-.sonando #ecualizador i { animation: saltar .9s ease-in-out infinite alternate; }
+.sonando #ecualizador i { animation: saltar .9s steps(9) infinite alternate; }
 .sonando #ecualizador i:nth-child(2) { animation-duration: .62s; animation-delay: -.4s; }
 .sonando #ecualizador i:nth-child(3) { animation-duration: .76s; animation-delay: -.2s; }
 .sonando #ecualizador i:nth-child(4) { animation-duration: .54s; animation-delay: -.5s; }

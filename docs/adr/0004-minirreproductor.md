@@ -18,20 +18,33 @@ Una ventana pequeña, siempre a la vista, para ver qué suena y controlarlo sin 
 
 ## Qué se ve
 
+Una tarjeta vertical de 360×540, con todo centrado. *Rediseñada el 2027-01-02; la primera versión era una franja de 360×130.*
+
 ```text
-┌──────────────────────────────────┐
-│ ┌───────┐  Título                │
-│ │portada│  Artista               │
-│ └───────┘  ⏮   ⏯   ⏭           │
-│  1:12 ━━━━━●──────────────  3:59 │
-└──────────────────────────────────┘
+┌────────────────────────┐
+│                      × │
+│    ┌──────────────┐    │
+│    │   portada    │    │
+│    └──────────────┘    │
+│         Título         │
+│        Artista         │
+│         Álbum          │
+│  ━━━━━●──────────────  │
+│  1:12    ıılıı    3:59 │
+│     ⏮    ( ⏯ )    ⏭    │
+└────────────────────────┘
 ```
 
-- Botones: anterior, reproducir o pausar, siguiente. La barra permite saltar a un punto.
-- Sin canción: «Nada sonando». Sin sesión: «Inicia sesión en Anya».
-- Se abre y se cierra desde el icono de la barra («Minirreproductor») o con `Ctrl+M` en la ventana principal. `Esc` lo cierra.
-- Se puede arrastrar. En Hyprland flota y queda fijado encima (comprobado el 2027-01-02, sin tocar la configuración).
+- **Fondo:** la portada desenfocada y a la deriva, bajo el color del tema.
+- **Portada:** crece y respira al sonar, se recoge en pausa, se inclina hacia el ratón y entra por el lado hacia el que se avanza.
+- **Textos largos:** se deslizan. Al cambiar de canción entran de abajo arriba.
+- **Teclas:** `Espacio` pausa, las flechas saltan 5 s, `Esc` o `Ctrl+M` cierran.
+- Botones anterior, reproducir o pausar y siguiente; la barra permite saltar. En una emisión sin duración pone «En directo».
+- Se abre desde el icono de la barra («Minirreproductor») o con `Ctrl+M` en la ventana principal. En Hyprland flota y queda fijado encima, sin tocar la configuración.
 - Colores de fondo, texto y acento del tema de Omarchy; cambian al cambiar de tema. Fuera de Omarchy, colores oscuros fijos.
+- Respeta la preferencia de movimiento reducido.
+
+**Consumo:** sonando, cerca del 17 % de un núcleo; en pausa, 0 % (medido a 200 Hz con una maqueta). Por eso las animaciones continuas avanzan a pocos pasos por segundo. La primera versión del rediseño gastaba el 81 %.
 
 Sin volumen, aleatorio ni cola en esta versión.
 
