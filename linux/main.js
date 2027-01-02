@@ -1,0 +1,87 @@
+// Anya para Linux: la web de Apple Music en una ventana propia, con Widevine (Electron de
+// castLabs). El equivalente en Windows es `app/src/main.rs`.
+const { app, BrowserWindow, components, ipcMain, session, shell } = require("electron");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const { Reproductor } = require("./nucleo.node");
+const { crearReceptor } = require("./lib/mensajes");
+const { esDeApple, puedeAbrirFuera, esFalloDeRed, permisoConcedido } = require("./lib/navegacion");
+
+const WEB = "https://music.apple.com/";
+const GUIONES = ["puente.js", "precarga.js"].map((nombre) =>
+  fs.readFileSync(path.join(__dirname, "..", "app", "src", nombre), "utf8"));
+
+app.setName("anya");
+// Al desarrollar, la sesión de Apple va a `.perfil`, como en Windows.
+if (process.argv.includes("--dev")) app.setPath("userData", path.join(__dirname, "..", ".perfil"));
+
+const abrirFuera = (url) => {
+  if (puedeAbrirFuera(url)) {
+    shell.openExternal(url).catch((e) => console.error("No se pudo abrir el enlace:", e.message));
+  }
+};
+
+// Vale también para las ventanas emergentes del inicio de sesión.
+app.on("web-contents-created", (_, contenido) => {
+  const vigilar = (evento) => {
+    if (evento.isMainFrame && !esDeApple(evento.url)) {
+      evento.preventDefault();
+      abrirFuera(evento.url);
+    }
+  };
+  contenido.on("will-navigate", vigilar);
+  contenido.on("will-redirect", vigilar);
+  contenido.setWindowOpenHandler(({ url }) => {
+    if (esDeApple(url) || url === "about:blank") return { action: "allow" };
+    abrirFuera(url);
+    return { action: "deny" };
+  });
+  // La web de Apple pide confirmar antes de salir y Electron, en vez de preguntar, no cierra.
+  contenido.on("will-prevent-unload", (evento) => evento.preventDefault());
+});
+
+function crearVentana({ oculta = false } = {}) {
+  const ventana = new BrowserWindow({
+    width: 1200,
+    height: 800,
+    title: "Anya",
+    show: !oculta,
+    autoHideMenuBar: true,
+    backgroundColor: "#1f1f23",
+    icon: path.join(__dirname, "icono.png"),
+    webPreferences: { preload: path.join(__dirname, "preload.js"), sandbox: true, contextIsolation: true },
+  });
+  ventana.removeMenu();
+  const web = ventana.webContents;
+  // Apple trata distinto a los navegadores que no reconoce.
+  web.setUserAgent(web.getUserAgent().replace(/ (Electron|anya)\/\S+/g, ""));
+
+  const recibir = crearReceptor(new Reproductor(), (titulo) => ventana.setTitle(titulo));
+  web.ipc.handle("evento", (e, evento) =>
+    recibir(e.senderFrame?.url ?? "", e.senderFrame === web.mainFrame, evento));
+  // El título lo pone Anya, no la página.
+  ventana.on("page-title-updated", (e) => e.preventDefault());
+
+  web.on("did-fail-load", (_, codigo, _descripcion, _url, esMarcoPrincipal) => {
+    if (esFalloDeRed(codigo, esMarcoPrincipal)) ventana.loadFile(path.join(__dirname, "sin-red.html"));
+  });
+  ventana.loadURL(WEB).catch(() => {}); // el fallo lo trata `did-fail-load`
+  return ventana;
+}
+
+app.whenReady().then(async () => {
+  ipcMain.on("guiones", (e) => { e.returnValue = GUIONES; });
+  session.defaultSession.setPermissionRequestHandler((_, permiso, responder, detalles) =>
+    responder(permisoConcedido(permiso, detalles.requestingUrl)));
+  session.defaultSession.setPermissionCheckHandler((_, permiso, origen) =>
+    permisoConcedido(permiso, origen));
+  try {
+    await components.whenReady(); // descarga Widevine la primera vez
+  } catch (e) {
+    console.error("No se pudo preparar el DRM; no sonarán las canciones completas:", e);
+  }
+  crearVentana();
+});
+
+app.on("window-all-closed", () => app.quit());

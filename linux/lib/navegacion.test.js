@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { esDeApple, puedeAbrirFuera, esFalloDeRed } = require("./navegacion");
+const { esDeApple, puedeAbrirFuera, esFalloDeRed, permisoConcedido } = require("./navegacion");
 
 test("solo acepta dominios de Apple por https", () => {
   const casos = [
@@ -27,4 +27,12 @@ test("distingue un fallo de red", () => {
   assert.equal(esFalloDeRed(-106, true), true); // sin conexión
   assert.equal(esFalloDeRed(-3, true), false); // navegación cancelada
   assert.equal(esFalloDeRed(-106, false), false);
+});
+
+test("la web solo recibe los permisos que necesita", () => {
+  assert.equal(permisoConcedido("mediaKeySystem", "https://music.apple.com/"), true);
+  assert.equal(permisoConcedido("fullscreen", "https://music.apple.com/"), true);
+  assert.equal(permisoConcedido("geolocation", "https://music.apple.com/"), false);
+  assert.equal(permisoConcedido("media", "https://music.apple.com/"), false);
+  assert.equal(permisoConcedido("mediaKeySystem", "https://ejemplo.net/"), false);
 });
