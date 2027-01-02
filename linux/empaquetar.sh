@@ -31,7 +31,7 @@ node linux/paquete/avisos.js > "$p/licencias/rust.txt"
 # Comprobaciones: si algo de esto falla, no hay paquete.
 [ -z "$(find "$p" -iname '*widevine*' -o -name .perfil -o -name .git -o -name '*.test.js' -o -name Cookies)" ] ||
   { echo "El paquete lleva algo que no debe." >&2; exit 1; }
-if grep -rIl -e "$HOME" "$p" || strings "$p/linux/nucleo.node" | grep -q -e "$HOME"; then
+if grep -rIl -e "$HOME" "$p" || grep -aq -e "$HOME" "$p/linux/nucleo.node"; then
   echo "El paquete lleva rutas de este equipo." >&2; exit 1
 fi
 
