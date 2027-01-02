@@ -35,4 +35,13 @@ Medido el 2027-01-02 (RTX 3060, 200 Hz, sin sesión), en un scroll automático d
 | Primera vez | 4,3 s |
 | Con la página recorrida antes, con la ventana oculta | 0,55 s (de 0,4 a 3,2) |
 
-El tiempo se va en que la web construye las secciones, no en descargarlas ni en la gráfica. Por eso, al arrancar oculta, Anya recorre la página de inicio (`linux/lib/calentar.js`). Solo se ha medido en Novedades, y las demás secciones no se calientan.
+El tiempo se va en que la web construye las secciones, no en descargarlas ni en la gráfica. Por eso, al arrancar oculta, Anya recorre la página de inicio (`linux/lib/calentar.js`). Las demás secciones no se calientan.
+
+Repetido el mismo día con la sesión iniciada, en la página de inicio (3 arranques):
+
+| | Tiempo bloqueado |
+|---|---|
+| Sin recorrer antes | 4,7 s (de 4,6 a 5,5) |
+| Recorrida antes | 1,7 s (de 0,6 a 5,5) |
+
+Con sesión ayuda, pero no siempre: en uno de los tres arranques no mejoró. No sabemos por qué.

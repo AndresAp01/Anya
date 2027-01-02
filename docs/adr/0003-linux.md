@@ -47,7 +47,7 @@ En un PC con RTX 3060 y monitor a 200 Hz, sin sesión en las pruebas de carga y 
 3. **`nucleo` se reutiliza**, compilado como módulo de Node (napi-rs). Las reglas no se copian a JavaScript.
 4. **Segundo plano:** cerrar la ventana la oculta y la música sigue. Abrir Anya otra vez muestra la misma ventana. Hay una opción para salir de verdad.
 5. **Arranque con la sesión**, oculta. Se activa solo si el usuario lo pide.
-6. **Calentamiento** de la página de inicio al arrancar oculta. La prueba mostró que funciona ([resultados](../rapidez.md)); el resto de secciones no se calienta.
+6. **Calentamiento** de la página de inicio al arrancar oculta. Reduce los tirones en las pruebas, aunque no siempre ([resultados](../rapidez.md)); el resto de secciones no se calienta.
 
 La sesión de Apple se guarda en los datos del usuario; al desarrollar, en `.perfil`. Anya no lee ni copia la contraseña ni los tokens.
 
